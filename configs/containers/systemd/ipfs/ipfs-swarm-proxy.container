@@ -1,0 +1,21 @@
+[Unit]
+Description=IPFS swarm WebSocket relay
+After=ipfs.service
+
+[Container]
+Image=docker.io/haproxy:3.4.9-alpine
+ContainerName=ipfs-swarm-proxy
+
+User=1000:1000
+
+# Relay Traefik's WebSocket connections to Kubo over the pod's loopback.
+# Otherwise libp2p applies a single per-IP connection limit to all external peers.
+Volume=%E/ipfs/swarm-proxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro,Z
+Pod=ipfs.pod
+
+ReadOnly=true
+NoNewPrivileges=true
+DropCapability=all
+
+[Service]
+Restart=always

@@ -100,11 +100,11 @@ locals {
 
     ipfs = {
       paths = [
-        "containers/systemd/ipfs.container",
+        "containers/systemd/ipfs",
         "ipfs",
         "systemd/user/ipfs-publish-blog.service",
       ]
-      restart = ["ipfs.service"]
+      restart = ["ipfs-pod.service"]
       secrets = ["ipfs-blog-ipns-private-key"]
     }
 

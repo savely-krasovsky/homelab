@@ -10,6 +10,8 @@ ContainerName=immich-server
 User=1000:1000
 GroupAdd=keep-groups
 
+# Immich v3.4.2 metrics return HTTP 400 with the default IPv6 bind address.
+Environment=IMMICH_HOST=0.0.0.0
 Environment=IMMICH_TELEMETRY_INCLUDE=all
 Environment=IMMICH_MEDIA_LOCATION=/usr/src/app/upload
 Environment=IMMICH_HELMET_FILE=true

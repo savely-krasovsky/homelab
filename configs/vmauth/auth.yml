@@ -59,7 +59,7 @@ users:
   # Proxmox VE and Backup Server use the same routes with separate tokens.
   - bearer_token: "%%{VMAUTH_PVE_BEARER_TOKEN}"
     url_map: &proxmox_routes
-      - src_hosts: ['metrics\.${replace(base_domain, ".", "\\.")}:443']
+      - src_hosts: ['metrics\.${replace(base_domain, ".", "\\.")}(:443)?']
         url_prefix: "http://127.0.0.1:8428/"
       - src_hosts: ['logs\.${replace(base_domain, ".", "\\.")}']
         url_prefix: "http://127.0.0.1:9428/"

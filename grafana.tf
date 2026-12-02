@@ -48,6 +48,54 @@ locals {
       panel_id  = 6
       summary   = "FCOS reported an OOM kill in the last 10 minutes"
     }
+    homelab-backup-overdue = {
+      name      = "PVE backup overdue"
+      query     = <<-PROMQL
+        (
+          max by (backup_job) (
+            max_over_time(pve_backup_finished_timestamp_seconds{backup_job=~"fcos-(backblaze|storj)",result="info"}[30h])
+          ) >= bool (time() - 30 * 3600)
+        )
+        or label_set(vector(0), "backup_job", "fcos-backblaze")
+        or label_set(vector(0), "backup_job", "fcos-storj")
+      PROMQL
+      condition = "$A == 0"
+      pending   = null
+      panel_id  = null
+      summary   = "No successful backup for {{ $labels.backup_job }} in the last 30 hours"
+    }
+    homelab-filesystem-unavailable = {
+      name      = "FCOS filesystem unavailable"
+      query     = <<-PROMQL
+        (
+          max by (mountpoint) (
+            node_filesystem_readonly{instance="host.containers.internal:9100",mountpoint=~"/var/mnt/(docker|observability|personal)"}
+          )
+          or label_set(vector(2), "mountpoint", "/var/mnt/docker")
+          or label_set(vector(2), "mountpoint", "/var/mnt/observability")
+          or label_set(vector(2), "mountpoint", "/var/mnt/personal")
+        ) and on () (node_scrape_collector_success{instance="host.containers.internal:9100",collector="filesystem"} == 1)
+      PROMQL
+      condition = "$A > 0"
+      pending   = "5m0s"
+      panel_id  = 5
+      summary   = "{{ $labels.mountpoint }} is {{ if gt $values.A.Value 1.0 }}unmounted{{ else }}read-only{{ end }}"
+    }
+    homelab-proxmox-metrics-stale = {
+      name      = "Proxmox metrics stale"
+      query     = <<-PROMQL
+        max by (host) (
+          present_over_time(memory_memused{host="pve",object="nodes"}[5m])
+          or present_over_time(memory_memused{host="pbs",object="host"}[5m])
+        )
+        or label_set(vector(0), "host", "pve")
+        or label_set(vector(0), "host", "pbs")
+      PROMQL
+      condition = "$A == 0"
+      pending   = null
+      panel_id  = 15
+      summary   = "No metrics from {{ $labels.host }} in the last 5 minutes"
+    }
   }
 }
 
@@ -73,7 +121,7 @@ resource "grafana_apps_rules_alertrule_v1beta1" "homelab" {
       summary = each.value.summary
     }
 
-    panel_ref = {
+    panel_ref = each.value.panel_id == null ? null : {
       dashboard_uid = grafana_apps_dashboard_dashboard_v2.homelab_overview.metadata.uid
       panel_id      = each.value.panel_id
     }

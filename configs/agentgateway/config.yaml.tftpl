@@ -1,0 +1,28 @@
+binds:
+  - port: 3000
+    listeners:
+      - routes:
+          - name: telegram
+            matches:
+              - path: { exact: /telegram }
+              - path: { exact: /.well-known/oauth-protected-resource/telegram }
+            backends:
+              - mcp:
+                  targets:
+                    - name: telegram
+                      mcp:
+                        host: http://mcp-telegram:8000/mcp
+            policies:
+              mcpAuthentication:
+                issuer: https://id.${base_domain}
+                jwks:
+                  url: https://id.${base_domain}/.well-known/jwks.json
+                audiences: [https://mcp.${base_domain}/telegram]
+                resourceMetadata:
+                  resource: https://mcp.${base_domain}/telegram
+                  scopesSupported: [telegram:use]
+              authorization:
+                rules:
+                  - allow: >-
+                      jwt.sub == '${pocket_id_owner_id}' &&
+                      'telegram:use' in (type(jwt.scope) == string ? jwt.scope.split(' ') : jwt.scope)

@@ -9,6 +9,12 @@ locals {
       secrets = ["actual-openid-client-secret"]
     }
 
+    agentgateway = {
+      paths   = ["containers/systemd/agentgateway.container", "agentgateway"]
+      restart = ["agentgateway.service"]
+      secrets = ["agentgateway-session-key"]
+    }
+
     blog = {
       paths   = ["containers/systemd/blog.container", "sws/blog.toml"]
       restart = ["blog.service"]
@@ -148,6 +154,12 @@ locals {
         "matrix-rtc-livekit-keys",
         "matrix-rtc-livekit-secret",
       ]
+    }
+
+    mcp-telegram = {
+      paths   = ["containers/systemd/mcp-telegram"]
+      restart = ["mcp-telegram.service"]
+      secrets = ["mcp-telegram-2fa-password", "mcp-telegram-api-hash"]
     }
 
     miniflux = {
@@ -386,8 +398,9 @@ locals {
   deployment_paths = merge(
     { for name, app in local.applications : name => app.paths },
     {
-      reverse-proxy = ["containers/systemd/networks/reverse-proxy.network"]
-      socket-proxy  = ["containers/systemd/socket-proxy.container"]
+      mcp-telegram-network = ["containers/systemd/networks/mcp-telegram.network"]
+      reverse-proxy        = ["containers/systemd/networks/reverse-proxy.network"]
+      socket-proxy         = ["containers/systemd/socket-proxy.container"]
     },
   )
 

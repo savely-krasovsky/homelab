@@ -8,9 +8,10 @@ variable "bws_access_token" {
 variable "site_config" {
   description = "Site-wide identity shared by applications."
   type = object({
-    email       = string
-    base_domain = string
-    ews_domain  = string
+    email              = string
+    base_domain        = string
+    ews_domain         = string
+    pocket_id_owner_id = string
   })
 }
 

@@ -201,6 +201,18 @@ resource "quadlet_deployment" "reverse_proxy_network" {
   }
 }
 
+resource "quadlet_deployment" "mcp_telegram_network" {
+  depends_on = [terraform_data.fcos_ready]
+
+  name    = "mcp-telegram-network"
+  files   = local.deployment_files["mcp-telegram-network"]
+  restart = ["mcp-telegram-network.service"]
+
+  lifecycle {
+    replace_triggered_by = [proxmox_virtual_environment_vm.fcos]
+  }
+}
+
 resource "quadlet_deployment" "socket_proxy" {
   depends_on = [terraform_data.fcos_ready]
 
@@ -215,7 +227,7 @@ resource "quadlet_deployment" "socket_proxy" {
 
 resource "quadlet_deployment" "applications" {
   for_each   = local.applications
-  depends_on = [quadlet_deployment.reverse_proxy_network, quadlet_deployment.socket_proxy]
+  depends_on = [quadlet_deployment.reverse_proxy_network, quadlet_deployment.socket_proxy, quadlet_deployment.mcp_telegram_network]
 
   name        = each.key
   files       = local.deployment_files[each.key]

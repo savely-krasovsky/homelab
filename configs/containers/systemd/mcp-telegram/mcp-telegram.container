@@ -1,0 +1,30 @@
+[Unit]
+Requires=mcp-telegram-network.service
+After=mcp-telegram-network.service
+Description=Telegram MCP daemon
+
+[Container]
+Image=mcp-telegram.build
+ContainerName=mcp-telegram
+
+Environment=TELEGRAM_API_ID=15504
+Secret=mcp-telegram-api-hash,type=env,target=TELEGRAM_API_HASH
+Secret=mcp-telegram-2fa-password,type=env,target=TELEGRAM_2FA_PASSWORD
+
+Volume=/var/mnt/docker/app_data/mcp-telegram:/root/.mcp-telegram:Z
+Mount=type=image,source=supergateway.image,destination=/opt/supergateway,subpath=/usr/local/lib/node_modules/supergateway
+
+Network=systemd-mcp-telegram
+
+Entrypoint=node
+# Revisit Supergateway when native HTTP ships: https://github.com/mcp-telegram/mcp-telegram/pull/83
+Exec=/opt/supergateway/dist/index.js --stdio "node dist/index.js" --outputTransport streamableHttp --stateful
+
+[Service]
+ExecStartPre=/usr/bin/mountpoint -q /var/mnt/docker
+ExecStartPre=/usr/bin/test -d /var/mnt/docker/app_data
+ExecStartPre=/usr/bin/mkdir -p -m 0700 -- /var/mnt/docker/app_data/mcp-telegram
+Restart=always
+
+[Install]
+WantedBy=multi-user.target default.target

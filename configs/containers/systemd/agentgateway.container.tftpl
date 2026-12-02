@@ -1,0 +1,27 @@
+[Unit]
+Requires=reverse-proxy-network.service mcp-telegram-network.service
+After=reverse-proxy-network.service mcp-telegram-network.service
+Description=Shared MCP gateway
+
+[Container]
+Image=cr.agentgateway.dev/agentgateway:v1.8.0
+ContainerName=agentgateway
+
+Secret=agentgateway-session-key,type=env,target=SESSION_KEY
+
+Label="traefik.enable=true"
+Label="traefik.http.routers.agentgateway.rule=Host(`mcp.${base_domain}`)"
+Label="traefik.http.services.agentgateway.loadbalancer.server.port=3000"
+
+Volume=%E/agentgateway/config.yaml:/etc/agentgateway/config.yaml:ro,Z
+
+Network=systemd-reverse-proxy
+Network=systemd-mcp-telegram
+
+Exec=-f /etc/agentgateway/config.yaml
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

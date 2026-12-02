@@ -4,9 +4,10 @@
 bws_access_token = "replace-with-bitwarden-machine-access-token"
 
 site_config = {
-  email       = "admin@example.com"
-  base_domain = "example.com"
-  ews_domain  = "mail.example.com"
+  email              = "admin@example.com"
+  base_domain        = "example.com"
+  ews_domain         = "mail.example.com"
+  pocket_id_owner_id = "replace-with-your-pocket-id-user-uuid"
 }
 
 network_config = {
@@ -81,6 +82,7 @@ secret_config = {
   }
   podman = {
     "actual-openid-client-secret" = { id = "replace-with-actual-openid-client-secret-bitwarden-secret-id" }
+    "agentgateway-session-key" = { id = "replace-with-agentgateway-session-key-bitwarden-secret-id" }
     "atcr-registry-auth" = { id = "replace-with-atcr-registry-auth-bitwarden-secret-id" }
     "coturn-turn-shared-secret" = { id = "replace-with-coturn-turn-shared-secret-bitwarden-secret-id" }
     "crowdsec-auth-oidc-client-secret" = { id = "replace-with-crowdsec-auth-oidc-client-secret-bitwarden-secret-id" }
@@ -108,6 +110,8 @@ secret_config = {
     "matrix-rtc-livekit-key" = { id = "replace-with-matrix-rtc-livekit-key-bitwarden-secret-id" }
     "matrix-rtc-livekit-keys" = { id = "replace-with-matrix-rtc-livekit-keys-bitwarden-secret-id" }
     "matrix-rtc-livekit-secret" = { id = "replace-with-matrix-rtc-livekit-secret-bitwarden-secret-id" }
+    "mcp-telegram-2fa-password" = { id = "replace-with-mcp-telegram-2fa-password-bitwarden-secret-id" }
+    "mcp-telegram-api-hash" = { id = "replace-with-mcp-telegram-api-hash-bitwarden-secret-id" }
     "meili-master-key" = { id = "replace-with-meili-master-key-bitwarden-secret-id" }
     "miniflux-database-url" = { id = "replace-with-miniflux-database-url-bitwarden-secret-id" }
     "miniflux-oauth2-client-secret" = { id = "replace-with-miniflux-oauth2-client-secret-bitwarden-secret-id" }

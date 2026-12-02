@@ -1,0 +1,6 @@
+[Build]
+ImageTag=localhost/mcp-telegram:1.48.1
+SetWorkingDirectory=https://github.com/mcp-telegram/mcp-telegram.git#v1.48.1
+
+[Service]
+TimeoutStartSec=900

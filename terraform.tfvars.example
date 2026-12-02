@@ -73,6 +73,9 @@ secret_config = {
     "gatus-remnawave-subscription-path" = { id = "replace-with-gatus-remnawave-subscription-path-bitwarden-secret-id" }
     "gatus-healthchecks-ping-url"       = { id = "replace-with-gatus-healthchecks-ping-url-bitwarden-secret-id" }
   }
+  grafana_service_account_token = {
+    id = "replace-with-grafana-service-account-token-bitwarden-secret-id"
+  }
   proxmox_password = {
     id = "replace-with-proxmox-password-bitwarden-secret-id"
   }

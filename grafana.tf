@@ -1,0 +1,121 @@
+resource "grafana_apps_dashboard_dashboard_v2" "homelab_overview" {
+  metadata {
+    uid = "homelab-overview"
+  }
+
+  spec {
+    json = file("${path.module}/dashboards/homelab-overview.json")
+  }
+
+  options {
+    allow_ui_updates = false
+  }
+}
+
+data "grafana_folder" "infra" {
+  title = "Infra"
+}
+
+data "grafana_data_source" "prometheus" {
+  name = "prometheus"
+}
+
+locals {
+  homelab_alerts = {
+    homelab-scrape-target-down = {
+      name      = "Scrape target down"
+      query     = "up"
+      condition = "$A == 0"
+      pending   = "5m0s"
+      panel_id  = 1
+      summary   = "Cannot scrape {{ $labels.instance }} ({{ $labels.job }})"
+    }
+    homelab-filesystem-space = {
+      name      = "Filesystem usage above 85%"
+      query     = <<-PROMQL
+        100 * (1 - node_filesystem_avail_bytes{mountpoint=~"/var|/var/mnt/(docker|media|observability|personal|random)"} / node_filesystem_size_bytes{mountpoint=~"/var|/var/mnt/(docker|media|observability|personal|random)"})
+      PROMQL
+      condition = "$A > 85"
+      pending   = "15m0s"
+      panel_id  = 21
+      summary   = "{{ $labels.mountpoint }} is {{ printf \"%.1f\" $values.A.Value }}% full"
+    }
+    homelab-oom-kill = {
+      name      = "FCOS OOM kill"
+      query     = "increase(node_vmstat_oom_kill[10m])"
+      condition = "$A > 0"
+      pending   = null
+      panel_id  = 6
+      summary   = "FCOS reported an OOM kill in the last 10 minutes"
+    }
+  }
+}
+
+resource "grafana_apps_rules_alertrule_v1beta1" "homelab" {
+  for_each = local.homelab_alerts
+
+  metadata {
+    uid        = each.key
+    folder_uid = data.grafana_folder.infra.uid
+  }
+
+  spec {
+    title          = each.value.name
+    for            = each.value.pending
+    no_data_state  = "NoData"
+    exec_err_state = "Error"
+
+    trigger {
+      interval = "1m"
+    }
+
+    annotations = {
+      summary = each.value.summary
+    }
+
+    panel_ref = {
+      dashboard_uid = grafana_apps_dashboard_dashboard_v2.homelab_overview.metadata.uid
+      panel_id      = each.value.panel_id
+    }
+
+    notification_settings {
+      simplified_routing {
+        contact_point = "Telegram"
+        group_by      = ["grafana_folder", "alertname"]
+      }
+    }
+
+    expressions = {
+      A = {
+        datasource_uid = data.grafana_data_source.prometheus.uid
+        query_type     = null
+        source         = false
+        relative_time_range = {
+          from = "10m0s"
+          to   = "0s"
+        }
+        model = jsonencode({
+          expr          = trimspace(each.value.query)
+          refId         = "A"
+          instant       = true
+          range         = false
+          intervalMs    = 1000
+          maxDataPoints = 43200
+        })
+      }
+      B = {
+        datasource_uid      = null
+        query_type          = null
+        source              = true
+        relative_time_range = null
+        model = jsonencode({
+          expression    = each.value.condition
+          refId         = "B"
+          type          = "math"
+          intervalMs    = 1000
+          maxDataPoints = 43200
+        })
+      }
+    }
+  }
+}

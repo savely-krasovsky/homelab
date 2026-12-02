@@ -14,6 +14,10 @@ terraform {
       source  = "poseidon/ct"
       version = "0.14.0"
     }
+    grafana = {
+      source  = "grafana/grafana"
+      version = "4.57.0"
+    }
     http = {
       source  = "hashicorp/http"
       version = "3.6.3"
@@ -34,9 +38,18 @@ ephemeral "bitwarden_secret" "proxmox_password" {
   id = var.secret_config.proxmox_password.id
 }
 
+ephemeral "bitwarden_secret" "grafana_service_account_token" {
+  id = var.secret_config.grafana_service_account_token.id
+}
+
 ephemeral "bitwarden_secret" "containers" {
   for_each = local.podman_secrets
   id       = each.value.id
+}
+
+provider "grafana" {
+  url  = "https://grafana.${var.site_config.base_domain}"
+  auth = ephemeral.bitwarden_secret.grafana_service_account_token.value
 }
 
 provider "proxmox" {

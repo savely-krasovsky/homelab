@@ -29,6 +29,90 @@ Traefik, Alloy, Victoria and Grafana run alongside the other Quadlet application
 Traefik proxies the PVE and PBS web UIs and sends telemetry to Alloy.
 Victoria also receives metrics and logs from PVE and PBS.
 
+## Services
+
+### Personal productivity
+
+| Service | Purpose |
+| --- | --- |
+| [Actual Budget](configs/containers/systemd/actual-budget.container.tftpl) | Personal budgeting |
+| [Glance](configs/glance/) | Homelab start page |
+| [Karakeep](configs/containers/systemd/karakeep/) | Bookmark management and web archiving |
+| [Miniflux](configs/containers/systemd/miniflux/) | RSS and Atom feed reader |
+| [Nogon](configs/containers/systemd/nogon/) | Search for previously visited web pages |
+| [Outline](configs/containers/systemd/outline/) | Collaborative wiki and knowledge base |
+| [SilverBullet](configs/containers/systemd/silverbullet.container.tftpl) | Personal Markdown notes and wiki |
+
+### Files, photos and media
+
+| Service | Purpose |
+| --- | --- |
+| [Gopeed](configs/containers/systemd/gopeed.container.tftpl) | Download manager |
+| [Immich](configs/containers/systemd/immich/) | Photo and video backup and browsing |
+| [OpenCloud](configs/containers/systemd/opencloud/) | File sync, sharing and collaborative editing with Collabora |
+| [Plex](configs/containers/systemd/plex.container.tftpl) | Media streaming |
+| [qBittorrent](configs/containers/systemd/qbittorrent.container.tftpl) | BitTorrent client |
+| [Stash](configs/containers/systemd/stash.container.tftpl) | Media catalog and browser |
+
+### Messaging, email and social
+
+| Service | Purpose |
+| --- | --- |
+| [DavMail](configs/containers/systemd/davmail/) | Exchange gateway for mail, calendars and contacts |
+| [Element Admin](configs/containers/systemd/element-admin.container.tftpl) | Web console for Matrix administration |
+| [Element Call](configs/containers/systemd/element-call.container.tftpl) | Web app for Matrix voice and video calls |
+| [Element Web](configs/containers/systemd/element-web.container.tftpl) | Matrix web client |
+| [Forward Info Bot](configs/containers/systemd/forward-info-bot.container.tftpl) | Telegram bot for inspecting forwarded messages |
+| [Masked Email Bot](configs/containers/systemd/masked-email-bot.container.tftpl) | Telegram bot for masked email aliases |
+| [Matrix](configs/containers/systemd/matrix/) | Synapse homeserver and Matrix Authentication Service |
+| [MatrixRTC](configs/containers/systemd/matrix-rtc/) | LiveKit media and authorization backend for Matrix calls |
+| [Tranquil PDS](configs/containers/systemd/tranquil-pds/) | Personal Data Server for AT Protocol |
+
+### Web publishing
+
+| Service | Purpose |
+| --- | --- |
+| [Blog](configs/sws/blog.toml.tftpl) | Static blog hosting |
+| [GoatCounter](configs/containers/systemd/goatcounter/) | Website analytics |
+| [IPFS (Kubo)](configs/containers/systemd/ipfs/) | Publishes the blog mirror over IPFS and IPNS |
+| [Remark42](configs/containers/systemd/remark42.container.tftpl) | Blog comments |
+| [Static Web Server](configs/containers/systemd/static-web-server.container.tftpl) | Static files and map tiles for Immich |
+
+### Developer tools and AI
+
+| Service | Purpose |
+| --- | --- |
+| [agentgateway](configs/agentgateway/) | Shared gateway for MCP servers |
+| [MCP Telegram](configs/containers/systemd/mcp-telegram/) | MCP server for Telegram |
+| [Open WebUI](configs/containers/systemd/open-webui/) | Web chat interface for language models |
+| [Opengist](configs/containers/systemd/opengist.container.tftpl) | Git-backed snippet sharing |
+| [Tangled Knot](configs/containers/systemd/tangled.container.tftpl) | Git repository hosting for Tangled |
+
+### Networking and access
+
+| Service | Purpose |
+| --- | --- |
+| [CrowdSec](configs/containers/systemd/crowdsec/) | Intrusion detection and IP blocking via Traefik |
+| [OAuth2 Proxy](configs/containers/systemd/oauth2-proxy/) | Browser sign-in for Traefik-protected services |
+| [Pocket ID](configs/containers/systemd/pocket-id.container.tftpl) | Passkey sign-in and OpenID Connect provider |
+| [Remnawave](configs/containers/systemd/remnawave/) | Proxy management panel and subscription page |
+| [SOCKS5 proxy](configs/containers/systemd/socks5.container.tftpl) | Authenticated SOCKS5 proxy via 3proxy |
+| [step-ca](configs/containers/systemd/step-ca.container.tftpl) | Private certificate authority |
+| [Traefik](configs/traefik/) | Reverse proxy and TLS routing |
+
+### Observability and MQTT
+
+| Service | Purpose |
+| --- | --- |
+| [Gatus](ch-vps01/gatus/config.yml.tftpl) | Availability checks from a separate VPS |
+| [Grafana](configs/containers/systemd/grafana.container.tftpl) | Dashboards for metrics, logs and traces |
+| [Grafana Alloy](configs/alloy/) | Collects and forwards metrics, logs and traces |
+| [Prometheus Podman Exporter](configs/containers/systemd/prometheus-podman-exporter.container.tftpl) | Prometheus metrics for Podman |
+| [Prusa Exporter](configs/containers/systemd/prusa-exporter.container.tftpl) | Prometheus metrics for Prusa 3D printers |
+| [RMQTT](configs/containers/systemd/rmqtt.container.tftpl) | MQTT message broker |
+| [Telegraf](configs/telegraf/) | Collects metrics from MQTT |
+| [VictoriaMetrics, VictoriaLogs and VictoriaTraces](configs/containers/systemd/victoria/) | Telemetry storage with vmauth for access control |
+
 ## Layout
 
 - Fedora CoreOS VM and first-boot configuration in [fcos.tf](fcos.tf) and [butane/](butane/).

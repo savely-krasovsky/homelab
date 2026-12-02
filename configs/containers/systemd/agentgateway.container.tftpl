@@ -4,7 +4,7 @@ After=reverse-proxy-network.service mcp-telegram-network.service
 Description=Shared MCP gateway
 
 [Container]
-Image=cr.agentgateway.dev/agentgateway:v1.8.0
+Image=cr.agentgateway.dev/agentgateway:v1.8.1
 ContainerName=agentgateway
 
 Secret=agentgateway-session-key,type=env,target=SESSION_KEY

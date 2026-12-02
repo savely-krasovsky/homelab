@@ -6,6 +6,14 @@
   "timezone": "Europe/Belgrade",
   "prHourlyLimit": 0,
   "prConcurrentLimit": 10,
+  "hostRules": [
+    {
+      "hostType": "docker",
+      "matchHost": "https://atcr.io",
+      "username": "krasovs.ky",
+      "password": "{{ secrets.ATCR_PASSWORD }}"
+    }
+  ],
   "quadlet": {
     "managerFilePatterns": [
       "/.+\\.container$/",
@@ -71,13 +79,6 @@
         "terraform"
       ],
       "groupName": "opentofu providers"
-    },
-    {
-      "description": "atcr.io is the ATProto container registry — Renovate has no datasource for it, so every run reports a lookup failure. Bump tangled by hand.",
-      "matchPackageNames": [
-        "atcr.io/tangled.org/knot"
-      ],
-      "enabled": false
     },
     {
       "description": "Collabora restructures the image inside version-looking bumps; read the release notes before merging.",

@@ -4,7 +4,7 @@ After=tranquil-pds-postgres.service
 Description=Tranquil PDS Quadlet
 
 [Container]
-Image=atcr.io/tranquil.farm/tranquil-pds@sha256:9aa9e28d84b82824701c6aca23d856bdc0747f668124eff722d46c2085aec4a0
+Image=atcr.io/tranquil.farm/tranquil-pds:v0.9.1@sha256:b462bfc2d5ceb0bf0956cd2882b780f5df8bdade9fcbc43489a7a694b967faae
 PodmanArgs=--authfile=%t/tranquil-pds/registry-auth.json
 ContainerName=tranquil-pds
 

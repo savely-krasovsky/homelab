@@ -3,7 +3,7 @@ Description=IPFS swarm WebSocket relay
 After=ipfs.service
 
 [Container]
-Image=docker.io/haproxy:3.4.9-alpine
+Image=docker.io/haproxy:3.5.0-alpine
 ContainerName=ipfs-swarm-proxy
 
 User=1000:1000

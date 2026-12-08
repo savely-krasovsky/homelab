@@ -4,7 +4,7 @@ After=reverse-proxy-network.service
 Description=Tangled Knot Quadlet
 
 [Container]
-Image=atcr.io/tangled.org/knot:v1.20.1
+Image=atcr.io/tangled.org/knot:v1.20.2
 AutoUpdate=registry
 PodmanArgs=--authfile=%t/tangled/registry-auth.json
 Label=io.containers.autoupdate.authfile=%t/tangled/registry-auth.json

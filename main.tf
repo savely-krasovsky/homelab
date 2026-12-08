@@ -24,7 +24,7 @@ terraform {
     }
     quadlet = {
       source  = "registry.terraform.io/savely-krasovsky/quadlet"
-      version = "0.4.3"
+      version = "0.4.4"
     }
   }
 }

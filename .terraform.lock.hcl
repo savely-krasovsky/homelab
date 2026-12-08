@@ -31,6 +31,7 @@ provider "registry.opentofu.org/bpg/proxmox" {
     "zh:ba32fd51459d685d85bc94ec96d65f907c8d449965c1e2eafaa97e68efe3a124",
     "zh:bfd7106b11044d7363fb0885f6b32cab976a622780bb8f4c4f2eb9d09d97418e",
     "zh:ca39bfd37d68ea0e1d08efd00da78a03bf42ea8d129bfb4d29db3a052f75fb36",
+    "zh:f26e0763dbe6a6b2195c94b44696f2110f7f55433dc142839be16b9697fa5597",
   ]
 }
 
@@ -159,16 +160,16 @@ provider "registry.opentofu.org/poseidon/ct" {
 }
 
 provider "registry.terraform.io/savely-krasovsky/quadlet" {
-  version     = "0.4.3"
-  constraints = "0.4.3"
+  version     = "0.4.4"
+  constraints = "0.4.4"
   hashes = [
-    "h1:Y+8iPBYoXRh8CSUUvBYnxHPVPQr2kh/GouEzWyrYUKA=",
-    "zh:30774828732216c8742684333c4b0c54b6efdfc84e951b443d16c013e676a93f",
-    "zh:666a4f70a71eb0e4840fcbda8ad897e1c294c71f11416008a5d2975b381801e5",
-    "zh:85777057c39f01614044b8284875ccaf5052747337e2aad6651ed3bb59356db7",
-    "zh:9a80dd0632a43b473b224ac67fffccae6e2008dc5d4e9ada68b7b72436a89237",
-    "zh:bedfb3edb978de7fa1d6a1c680b62f6540959bed4dda4e0951cc573f7e56fe01",
-    "zh:ea9f02dd16b705d148e4f6f17ff6d79528b7c6c0431a264c7db2b5c2f79ce5b9",
+    "h1:kg8ZCuOZms2jdY3MxgLUQFB1Eh25Nw1h3ir5irvIdhA=",
+    "zh:237674f8715325b1ed945b156973e7603155f6ce5b71e28fd765fe6c12a09d5d",
+    "zh:3d88680c664031bad9e396582a3947dd4c669479cfa153e0a0edfa44702e3403",
+    "zh:3e6107fe0f175b0ef10b8b08ec6d483f67c54ff3c3153282a52ffb8cc880d7fc",
+    "zh:5354aeaca21c1aabccec598650b80d6c38051cc10f44ec80e86be258a62e66fe",
+    "zh:92160d38edddf0cdd57e8d42dd01be92bff7533624e344f4bf8e5986889399c8",
+    "zh:c1c69e20d836a1c7f96f14ef55ad7e040710ea97862f650d9b148c99ac0c5bdf",
     "zh:f809ab383cca0a5f83072981c64208cbd7fa67e986a86ee02dd2c82333221e32",
   ]
 }

@@ -9,7 +9,8 @@ ContainerName=opencloud-server
 
 User=1000:1000
 
-Environment=OC_ADD_RUN_SERVICES=notifications
+Environment=OC_ADD_RUN_SERVICES=notifications,audit
+Environment=OC_AUDIT_ENABLED=true
 Environment=OC_SHARING_PUBLIC_SHARE_MUST_HAVE_PASSWORD=false
 Environment=OC_URL=https://cloud.${base_domain}
 Environment=OC_INSECURE=false

@@ -139,6 +139,7 @@ locals {
         "mas-secrets-rsa-key",
         "mas-secrets-secp256k1-key",
         "mas-smtp-password",
+        "matrix-rtc-jwt-registration",
         "synapse-form-secret",
         "synapse-macaroon-secret-key",
         "synapse-postgres-password",
@@ -150,6 +151,7 @@ locals {
       paths   = ["containers/systemd/matrix-rtc", "matrix-rtc"]
       restart = ["matrix-rtc-pod.service"]
       secrets = [
+        "matrix-rtc-jwt-registration",
         "matrix-rtc-livekit-key",
         "matrix-rtc-livekit-keys",
         "matrix-rtc-livekit-secret",

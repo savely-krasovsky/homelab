@@ -52,9 +52,17 @@ turn_shared_secret_path: "/run/secrets/coturn-turn-shared-secret"
 turn_user_lifetime: 86400000
 turn_allow_guests: false
 matrix_rtc:
+  advertise_msc4195_stable: true
   transports:
-    - type: livekit
+    - type: m.livekit
+      url: "wss://matrix-rtc.${base_domain}/livekit/sfu"
       livekit_service_url: "https://matrix-rtc.${base_domain}/livekit/jwt"
+    - type: livekit
+      url: "wss://matrix-rtc.${base_domain}/livekit/sfu"
+      livekit_service_url: "https://matrix-rtc.${base_domain}/livekit/jwt"
+
+app_service_config_files:
+  - /run/secrets/matrix-rtc-jwt-registration
 
 registration_shared_secret_path: "/run/secrets/synapse-registration-shared-secret"
 auto_join_rooms:
@@ -98,3 +106,6 @@ experimental_features:
   msc4306_enabled: true
   # Sticky Events
   msc4354_enabled: true
+  # MatrixRTC Application Service membership lookup and proxying.
+  msc4502_enabled: true
+  msc4512_enabled: true

@@ -110,6 +110,7 @@ secret_config = {
     "mas-secrets-secp256k1-key" = { id = "replace-with-mas-secrets-secp256k1-key-bitwarden-secret-id" }
     "mas-smtp-password" = { id = "replace-with-mas-smtp-password-bitwarden-secret-id" }
     "masked-email-bot-telegram-token" = { id = "replace-with-masked-email-bot-telegram-token-bitwarden-secret-id" }
+    "matrix-rtc-jwt-registration" = { id = "replace-with-matrix-rtc-jwt-registration-bitwarden-secret-id" }
     "matrix-rtc-livekit-key" = { id = "replace-with-matrix-rtc-livekit-key-bitwarden-secret-id" }
     "matrix-rtc-livekit-keys" = { id = "replace-with-matrix-rtc-livekit-keys-bitwarden-secret-id" }
     "matrix-rtc-livekit-secret" = { id = "replace-with-matrix-rtc-livekit-secret-bitwarden-secret-id" }

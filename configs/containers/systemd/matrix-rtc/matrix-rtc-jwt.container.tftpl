@@ -9,7 +9,9 @@ User=1000:1000
 
 Environment=LIVEKIT_URL=wss://matrix-rtc.${base_domain}/livekit/sfu
 Environment=LIVEKIT_JWT_BIND=:9090
-Environment=LIVEKIT_FULL_ACCESS_HOMESERVERS=${base_domain}
+Environment=LIVEKIT_HS_SERVER_NAME=${base_domain}
+Environment=LIVEKIT_AS_REGISTRATION_FILE=/run/secrets/matrix-rtc-jwt-registration
+Secret=matrix-rtc-jwt-registration,uid=1000,gid=1000,mode=0600
 Secret=matrix-rtc-livekit-key,type=env,target=LIVEKIT_KEY
 Secret=matrix-rtc-livekit-secret,type=env,target=LIVEKIT_SECRET
 

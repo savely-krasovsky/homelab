@@ -48,22 +48,6 @@ locals {
       panel_id  = 6
       summary   = "FCOS reported an OOM kill in the last 10 minutes"
     }
-    homelab-backup-overdue = {
-      name      = "PVE backup overdue"
-      query     = <<-PROMQL
-        (
-          max by (backup_job) (
-            max_over_time(pve_backup_finished_timestamp_seconds{backup_job=~"fcos-(backblaze|storj)",result="info"}[30h])
-          ) >= bool (time() - 30 * 3600)
-        )
-        or label_set(vector(0), "backup_job", "fcos-backblaze")
-        or label_set(vector(0), "backup_job", "fcos-storj")
-      PROMQL
-      condition = "$A == 0"
-      pending   = null
-      panel_id  = null
-      summary   = "No successful backup for {{ $labels.backup_job }} in the last 30 hours"
-    }
     homelab-filesystem-unavailable = {
       name      = "FCOS filesystem unavailable"
       query     = <<-PROMQL

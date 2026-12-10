@@ -16,7 +16,7 @@ terraform {
     }
     grafana = {
       source  = "grafana/grafana"
-      version = "4.57.0"
+      version = "5.2.0"
     }
     http = {
       source  = "hashicorp/http"

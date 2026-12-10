@@ -23,7 +23,7 @@ terraform {
       version = "3.6.3"
     }
     quadlet = {
-      source  = "registry.terraform.io/savely-krasovsky/quadlet"
+      source  = "savely-krasovsky/quadlet"
       version = "0.4.4"
     }
   }

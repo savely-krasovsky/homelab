@@ -29,6 +29,13 @@ Traefik, Alloy, Victoria and Grafana run alongside the other Quadlet application
 Traefik proxies the PVE and PBS web UIs and sends telemetry to Alloy.
 Victoria also receives metrics and logs from PVE and PBS.
 
+## Layout
+
+- Fedora CoreOS VM and first-boot configuration in [fcos.tf](fcos.tf) and [butane/](butane/).
+- Application deployments and Quadlets in [deployment.tf](deployment.tf) and [configs/](configs/).
+- Operational guides for [storage and backups](docs/storage.md), [external Gatus](docs/gatus.md)
+  and the [IPFS blog mirror](docs/ipfs.md).
+
 ## Services
 
 ### Personal productivity
@@ -112,13 +119,6 @@ Victoria also receives metrics and logs from PVE and PBS.
 | [RMQTT](configs/containers/systemd/rmqtt.container.tftpl) | MQTT message broker |
 | [Telegraf](configs/telegraf/) | Collects metrics from MQTT |
 | [VictoriaMetrics, VictoriaLogs and VictoriaTraces](configs/containers/systemd/victoria/) | Telemetry storage with vmauth for access control |
-
-## Layout
-
-- Fedora CoreOS VM and first-boot configuration in [fcos.tf](fcos.tf) and [butane/](butane/).
-- Application deployments and Quadlets in [deployment.tf](deployment.tf) and [configs/](configs/).
-- Operational guides for [storage and backups](docs/storage.md), [external Gatus](docs/gatus.md)
-  and the [IPFS blog mirror](docs/ipfs.md).
 
 ## Setup
 

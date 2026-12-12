@@ -357,17 +357,3 @@ endpoints:
     <<: *default
     conditions:
       - "[STATUS] == 401"
-  - name: "Proxmox VE"
-    url: "https://pve.${base_domain}/"
-    <<: *default
-    group: "Infrastructure"
-    conditions:
-      - "[STATUS] == 200"
-      - "[BODY] == pat(*Proxmox Virtual Environment*)"
-  - name: "Proxmox Backup Server"
-    url: "https://pbs.${base_domain}/"
-    <<: *default
-    group: "Infrastructure"
-    conditions:
-      - "[STATUS] == 200"
-      - "[BODY] == pat(*Proxmox Backup Server*)"

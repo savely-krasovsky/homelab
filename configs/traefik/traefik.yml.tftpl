@@ -92,6 +92,10 @@ tracing:
 
 accessLog:
   format: json
+  fields:
+    headers:
+      names:
+        User-Agent: keep
   otlp:
     grpc:
       endpoint: grafana-alloy:4317

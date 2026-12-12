@@ -52,6 +52,11 @@ locals {
   admin_groups   = [pocketid_group.homelab_admins.id]
   homelab_groups = concat(local.admin_groups, [pocketid_group.homelab_users.id])
 
+  oauth2_proxy_hosts = [
+    for host in ["alloy.grafana", "glance", "gopeed", "qb", "stash", "traefik"] :
+    "${host}.${var.site_config.base_domain}"
+  ]
+
   oidc_config = {
     actual_budget_client_id    = pocketid_client.actual_budget.id
     crowdsec_client_id         = pocketid_client.crowdsec.id
@@ -66,7 +71,7 @@ locals {
     miniflux_redirect_url      = one(pocketid_client.miniflux.callback_urls)
     nogon_client_id            = pocketid_client.nogon.id
     oauth2_proxy_client_id     = pocketid_client.oauth2_proxy.id
-    oauth2_proxy_redirect_url  = one(pocketid_client.oauth2_proxy.callback_urls)
+    oauth2_proxy_hosts         = local.oauth2_proxy_hosts
     open_webui_client_id       = pocketid_client.open_webui.id
     opencloud_client_id        = pocketid_client.opencloud.id
     opengist_client_id         = pocketid_client.opengist.id
@@ -168,7 +173,7 @@ resource "pocketid_client" "nogon" {
 
 resource "pocketid_client" "oauth2_proxy" {
   name                = "OAuth2 Proxy"
-  callback_urls       = ["https://oauth2-proxy.${var.site_config.base_domain}/oauth2/callback"]
+  callback_urls       = formatlist("https://%s/oauth2/callback", local.oauth2_proxy_hosts)
   allowed_user_groups = [pocketid_group.oauth2_proxy_access.id]
   logo_url            = "${local.selfhst_icons}/oauth2-proxy.svg"
   dark_logo_url       = "${local.selfhst_icons}/oauth2-proxy-light.svg"
@@ -221,8 +226,8 @@ resource "pocketid_client" "outline" {
 
 resource "pocketid_client" "proxmox" {
   name                      = "Proxmox"
-  launch_url                = "https://pve.${var.site_config.base_domain}"
-  callback_urls             = ["https://pve.${var.site_config.base_domain}"]
+  launch_url                = "https://pve.lan.${var.site_config.base_domain}:8006"
+  callback_urls             = ["https://pve.lan.${var.site_config.base_domain}:8006"]
   requires_reauthentication = true
   allowed_user_groups       = local.admin_groups
   logo_url                  = "${local.selfhst_icons}/proxmox.svg"

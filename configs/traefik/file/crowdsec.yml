@@ -4,4 +4,9 @@ http:
       plugin:
         bouncer:
           enabled: true
+          crowdsecMode: stream
+          updateIntervalSeconds: 15
           crowdsecLapiKey: '{{ env "CROWDSEC_LAPI_KEY" }}'
+          crowdsecAppsecEnabled: true
+          # Inspect a prefix so concurrent uploads don't each buffer 10 MiB.
+          crowdsecAppsecBodyLimit: 131072

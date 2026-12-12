@@ -33,6 +33,8 @@ Volume=/var/mnt/docker/app_data/glance/assets:/app/assets:Z
 Volume=%t/socket-proxy:/run/socket-proxy:ro,z
 
 Network=systemd-reverse-proxy
+AddHost=pve.lan.${base_domain}:${pve_ip}
+AddHost=pbs.lan.${base_domain}:${pbs_ip}
 
 [Service]
 ExecStartPre=/usr/bin/mountpoint -q /var/mnt/docker

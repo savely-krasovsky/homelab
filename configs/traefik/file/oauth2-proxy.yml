@@ -4,6 +4,8 @@ http:
       forwardAuth:
         address: http://oauth2-proxy:4180/
         trustForwardHeader: true
+        addAuthCookiesToResponse:
+          - __Host-oauth2_proxy
         authResponseHeaders:
           - X-Auth-Request-Access-Token
           - Authorization

@@ -26,7 +26,7 @@ flowchart TB
 ```
 
 Traefik, Alloy, Victoria and Grafana run alongside the other Quadlet applications.
-Traefik proxies the PVE and PBS web UIs and sends telemetry to Alloy.
+Traefik sends telemetry to Alloy.
 Victoria also receives metrics and logs from PVE and PBS.
 
 ## Layout

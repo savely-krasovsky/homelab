@@ -30,6 +30,41 @@ locals {
       panel_id  = 1
       summary   = "Cannot scrape {{ $labels.instance }} ({{ $labels.job }})"
     }
+    homelab-crowdsec-metrics-stale = {
+      name      = "CrowdSec metrics stale"
+      query     = "max(present_over_time(cs_info[5m])) or vector(0)"
+      condition = "$A == 0"
+      pending   = null
+      panel_id  = null
+      summary   = "No CrowdSec metrics in the last 5 minutes"
+    }
+    homelab-crowdsec-parser-stalled = {
+      name      = "CrowdSec Traefik parser stalled"
+      query     = <<-PROMQL
+        (
+          sum(increase(traefik_entrypoint_requests_total{entrypoint=~"websecure|podmanWebsecure"}[10m])) > 0
+          and max(present_over_time(cs_info[5m]))
+          unless sum(increase(cs_parser_hits_ok_total{acquis_type="traefik"}[10m])) > 0
+        ) or vector(0)
+      PROMQL
+      condition = "$A > 0"
+      pending   = null
+      panel_id  = null
+      summary   = "Traefik received HTTPS requests but CrowdSec parsed none in 10 minutes"
+    }
+    homelab-crowdsec-bouncer-stalled = {
+      name      = "CrowdSec bouncer sync stalled"
+      query     = <<-PROMQL
+        (
+          max(present_over_time(cs_info[5m]))
+          unless sum(increase(cs_lapi_bouncer_requests_total{bouncer=~"traefik(@.*)?",method="GET",route="/v1/decisions/stream"}[5m])) > 0
+        ) or vector(0)
+      PROMQL
+      condition = "$A > 0"
+      pending   = null
+      panel_id  = null
+      summary   = "Traefik has not polled CrowdSec decisions in the last 5 minutes"
+    }
     homelab-filesystem-space = {
       name      = "Filesystem usage above 85%"
       query     = <<-PROMQL

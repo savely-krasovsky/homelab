@@ -25,7 +25,7 @@ resource "proxmox_acme_certificate" "pve" {
   node_name = var.proxmox_config.node_name
   force     = true
 
-  # pve.lan is the leaf that resolves straight to the node; pve.<domain> goes through Traefik
+  # Use pve.lan for direct access. The pve name is also a shared DNS target.
   domains = [
     for name in ["pve", "pve.lan"] : {
       domain = "${name}.${var.site_config.base_domain}"

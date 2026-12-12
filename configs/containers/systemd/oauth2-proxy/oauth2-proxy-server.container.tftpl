@@ -17,10 +17,10 @@ Environment=OAUTH2_PROXY_CODE_CHALLENGE_METHOD=S256
 Environment=OAUTH2_PROXY_OIDC_ISSUER_URL=https://id.${base_domain}
 Environment=OAUTH2_PROXY_EMAIL_DOMAINS=*
 Environment=OAUTH2_PROXY_CLIENT_ID=${oauth2_proxy_client_id}
+# Derive the callback from the request host so session and CSRF cookies stay on that host.
+Environment=OAUTH2_PROXY_COOKIE_NAME=__Host-oauth2_proxy
 Environment=OAUTH2_PROXY_COOKIE_SECURE=true
-Environment=OAUTH2_PROXY_REDIRECT_URL=${oauth2_proxy_redirect_url}
-Environment=OAUTH2_PROXY_COOKIE_DOMAINS=.${base_domain}
-Environment=OAUTH2_PROXY_WHITELIST_DOMAINS=.${base_domain}
+Environment=OAUTH2_PROXY_WHITELIST_DOMAINS=${join(",", oauth2_proxy_hosts)}
 Environment=OAUTH2_PROXY_COOKIE_REFRESH=59m
 Environment=OAUTH2_PROXY_COOKIE_EXPIRE=720h
 Environment=OAUTH2_PROXY_REVERSE_PROXY=true
@@ -43,14 +43,8 @@ Label="glance.description=Identity-Aware Proxy"
 Label="glance.hide=false"
 
 Label="traefik.enable=true"
-Label="traefik.http.routers.oauth2-proxy.rule=Host(`oauth2-proxy.${base_domain}`)"
-Label="traefik.http.routers.oauth2-paths.rule=PathPrefix(`/oauth2/`) && (\
-    Host(`alloy.grafana.${base_domain}`) || \
-    Host(`glance.${base_domain}`) || \
-    Host(`gopeed.${base_domain}`) || \
-    Host(`qb.${base_domain}`) || \
-    Host(`stash.${base_domain}`) || \
-    Host(`traefik.${base_domain}`))"
+Label="traefik.http.routers.oauth2-proxy.rule=Host(`oauth2-proxy.${base_domain}`) && (Path(`/ready`) || Path(`/ping`))"
+Label="traefik.http.routers.oauth2-paths.rule=PathPrefix(`/oauth2/`) && (${join(" || ", formatlist("Host(`%s`)", oauth2_proxy_hosts))})"
 Label="traefik.http.routers.oauth2-paths.service=oauth2-proxy"
 Label="traefik.http.services.oauth2-proxy.loadbalancer.server.port=4180"
 

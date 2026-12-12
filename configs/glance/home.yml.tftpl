@@ -66,13 +66,13 @@
 
         - type: monitor
           cache: 1m
-          title: TLS Passthrough
+          title: Proxmox (LAN)
           sites:
             - title: Proxmox VE
-              url: https://pve.${base_domain}/
+              url: https://pve.lan.${base_domain}:8006/
               icon: di:proxmox-light
             - title: Proxmox Backup Server
-              url: https://pbs.${base_domain}/
+              url: https://pbs.lan.${base_domain}:8007/
               icon: di:proxmox-light
 
         - type: bookmarks

@@ -23,7 +23,7 @@ Environment=MAIL_SMARTHOST_USERNAME=savely@${base_domain}
 
 Environment=SSO_OIDC_ENABLED=true
 Environment=SSO_OIDC_ISSUER=https://id.${base_domain}
-Environment=SSO_OIDC_CLIENT_ID=cc9b9e9d-0cf9-4704-84e2-e66e88267e56
+Environment=SSO_OIDC_CLIENT_ID=${tranquil_pds_client_id}
 Environment=SSO_OIDC_DISPLAY_NAME="Pocket ID"
 
 Secret=tranquil-pds-database-url,type=env,target=DATABASE_URL

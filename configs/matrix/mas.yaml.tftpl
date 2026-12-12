@@ -75,11 +75,11 @@ matrix:
 
 upstream_oauth2:
   providers:
-  - id: 01K7WMWMAB8M7J0HR3S5FM5DR2
+  - id: ${mas_upstream_id}
     synapse_idp_id: oidc-pocket-id
     issuer: "https://id.${base_domain}"
     human_name: "Pocket ID"
-    client_id: "c6e8a96b-647f-47fe-8e75-2b05a6c79242"
+    client_id: "${matrix_client_id}"
     client_secret_file: /run/secrets/mas-oidc-client-secret
     token_endpoint_auth_method: client_secret_basic
     scope: "email openid profile"

@@ -13,10 +13,10 @@ Environment=OG_LOG_OUTPUT=stdout
 Environment=OG_METRICS_ENABLED=true
 Environment=OG_EXTERNAL_URL=https://gist.${base_domain}
 Environment=OG_OIDC_PROVIDER_NAME="Pocket ID"
-Environment=OG_OIDC_CLIENT_KEY=baef6dc9-da27-4d4b-a911-223f9d47ea30
+Environment=OG_OIDC_CLIENT_KEY=${opengist_client_id}
 Environment=OG_OIDC_DISCOVERY_URL=https://id.${base_domain}/.well-known/openid-configuration
 Environment=OG_OIDC_GROUP_CLAIM_NAME=groups
-Environment=OG_OIDC_ADMIN_GROUP=homelab_admins
+Environment=OG_OIDC_ADMIN_GROUP=${homelab_admin_group}
 Secret=opengist-oidc-secret,type=env,target=OG_OIDC_SECRET
 
 Label="glance.name=Opengist"

@@ -110,7 +110,6 @@ variable "gatus_config" {
     interval         = optional(string, "1m")
     output_directory = optional(string, ".build/ch-vps01/gatus")
     telegram_chat_id = string
-    oauth2_client_id = string
   })
 }
 
@@ -118,6 +117,9 @@ variable "secret_config" {
   description = "Bitwarden secret references. Map keys use hyphenated secret names; Podman keys are also the installed names."
   type = object({
     grafana_service_account_token = object({
+      id = string
+    })
+    pocket_id_api_token = object({
       id = string
     })
     proxmox_password = object({
@@ -141,12 +143,13 @@ variable "secret_config" {
     condition = length(toset(concat(
       [
         var.secret_config.grafana_service_account_token.id,
+        var.secret_config.pocket_id_api_token.id,
         var.secret_config.proxmox_password.id,
         var.secret_config.proxmox_acme_cloudflare_token.id,
       ],
       [for secret in values(var.secret_config.podman) : secret.id],
       [for secret in values(var.secret_config.gatus) : secret.id],
-    ))) == length(var.secret_config.podman) + length(var.secret_config.gatus) + 3
+    ))) == length(var.secret_config.podman) + length(var.secret_config.gatus) + 4
     error_message = "Every Bitwarden secret reference must use a distinct ID."
   }
 }

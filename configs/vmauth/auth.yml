@@ -6,17 +6,17 @@ sso:
         scopes: [groups]
         cookie_secret: "%%{VMAUTH_SSO_COOKIE_SECRET}"
         session_duration: 1h
-      client_id: &logs_client_id "47428bd2-07c1-4f43-85ab-dd1a50f4e1cb"
+      client_id: &logs_client_id "${victoria_logs_client_id}"
       client_secret: "%%{VMAUTH_LOGS_OIDC_CLIENT_SECRET}"
   - src_host: &metrics_host 'metrics\.${replace(base_domain, ".", "\\.")}'
     oidc:
       <<: *pocket_id_sso
-      client_id: &metrics_client_id "6eecc930-a3ce-48a9-8943-372e25bbebc9"
+      client_id: &metrics_client_id "${victoria_metrics_client_id}"
       client_secret: "%%{VMAUTH_METRICS_OIDC_CLIENT_SECRET}"
   - src_host: &traces_host 'traces\.${replace(base_domain, ".", "\\.")}'
     oidc:
       <<: *pocket_id_sso
-      client_id: &traces_client_id "ad91783b-4225-47ed-9572-19cbe36a293b"
+      client_id: &traces_client_id "${victoria_traces_client_id}"
       client_secret: "%%{VMAUTH_TRACES_OIDC_CLIENT_SECRET}"
 
 users:
@@ -26,7 +26,7 @@ users:
         issuer: *pocket_id_issuer
       match_claims:
         aud: *logs_client_id
-        groups: homelab_admins
+        groups: ${homelab_admin_group}
       default_vm_access_claim: {}
     url_map:
       - src_hosts: [*logs_host]
@@ -38,7 +38,7 @@ users:
         issuer: *pocket_id_issuer
       match_claims:
         aud: *metrics_client_id
-        groups: homelab_admins
+        groups: ${homelab_admin_group}
       default_vm_access_claim: {}
     url_map:
       - src_hosts: [*metrics_host]
@@ -50,7 +50,7 @@ users:
         issuer: *pocket_id_issuer
       match_claims:
         aud: *traces_client_id
-        groups: homelab_admins
+        groups: ${homelab_admin_group}
       default_vm_access_claim: {}
     url_map:
       - src_hosts: [*traces_host]

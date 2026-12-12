@@ -18,7 +18,7 @@ Environment=GF_ANALYTICS_REPORTING_ENABLED=false
 Environment=GF_AUTH_DISABLE_LOGIN_FORM=true
 Environment=GF_AUTH_GENERIC_OAUTH_ENABLED=true
 Environment=GF_AUTH_GENERIC_OAUTH_NAME="Pocket ID"
-Environment=GF_AUTH_GENERIC_OAUTH_CLIENT_ID=0c6733c5-b20a-4947-a604-c1e2f5dbe972
+Environment=GF_AUTH_GENERIC_OAUTH_CLIENT_ID=${grafana_client_id}
 Environment=GF_AUTH_GENERIC_OAUTH_AUTH_URL=https://id.${base_domain}/authorize
 Environment=GF_AUTH_GENERIC_OAUTH_TOKEN_URL=https://id.${base_domain}/api/oidc/token
 Environment=GF_AUTH_GENERIC_OAUTH_API_URL=https://id.${base_domain}/api/oidc/userinfo

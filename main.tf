@@ -22,6 +22,10 @@ terraform {
       source  = "hashicorp/http"
       version = "3.6.3"
     }
+    pocketid = {
+      source  = "pocket-id/pocketid"
+      version = "3.0.0"
+    }
     quadlet = {
       source  = "savely-krasovsky/quadlet"
       version = "0.4.4"
@@ -42,6 +46,10 @@ ephemeral "bitwarden_secret" "grafana_service_account_token" {
   id = var.secret_config.grafana_service_account_token.id
 }
 
+ephemeral "bitwarden_secret" "pocket_id_api_token" {
+  id = var.secret_config.pocket_id_api_token.id
+}
+
 ephemeral "bitwarden_secret" "containers" {
   for_each = local.podman_secrets
   id       = each.value.id
@@ -50,6 +58,11 @@ ephemeral "bitwarden_secret" "containers" {
 provider "grafana" {
   url  = "https://grafana.${var.site_config.base_domain}"
   auth = ephemeral.bitwarden_secret.grafana_service_account_token.value
+}
+
+provider "pocketid" {
+  base_url  = "https://id.${var.site_config.base_domain}"
+  api_token = ephemeral.bitwarden_secret.pocket_id_api_token.value
 }
 
 provider "proxmox" {

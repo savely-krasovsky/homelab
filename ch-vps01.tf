@@ -9,8 +9,12 @@ locals {
     ] : name => var.secret_config.gatus[name]
   }
 
+  gatus_settings = merge(var.gatus_config, {
+    oauth2_client_id = pocketid_client.gatus.id
+  })
+
   gatus_config_path = abspath("${var.gatus_config.output_directory}/config.yml")
-  gatus_config = templatefile("${path.module}/ch-vps01/gatus/config.yml.tftpl", merge(var.gatus_config, {
+  gatus_config = templatefile("${path.module}/ch-vps01/gatus/config.yml.tftpl", merge(local.gatus_settings, {
     base_domain                 = var.site_config.base_domain
     telegram_token              = ephemeral.bitwarden_secret.gatus["gatus-telegram-token"].value
     oauth2_client_secret        = ephemeral.bitwarden_secret.gatus["gatus-oauth2-client-secret"].value
@@ -30,7 +34,7 @@ resource "terraform_data" "gatus_config" {
   triggers_replace = {
     template_sha256 = filesha256("${path.module}/ch-vps01/gatus/config.yml.tftpl")
     base_domain     = var.site_config.base_domain
-    settings        = var.gatus_config
+    settings        = local.gatus_settings
     secrets         = local.gatus_secrets
   }
 

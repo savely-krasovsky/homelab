@@ -173,7 +173,6 @@ secret_config = {
     "tranquil-pds-postgres-password" = { id = "replace-with-tranquil-pds-postgres-password-bitwarden-secret-id" }
     "tranquil-pds-smtp-password" = { id = "replace-with-tranquil-pds-smtp-password-bitwarden-secret-id" }
     "vmauth-alloy-bearer-token" = { id = "replace-with-vmauth-alloy-bearer-token-bitwarden-secret-id" }
-    "vmauth-crowdsec-bearer-token" = { id = "replace-with-vmauth-crowdsec-bearer-token-bitwarden-secret-id" }
     "vmauth-fedora-coreos-bearer-token" = { id = "replace-with-vmauth-fedora-coreos-bearer-token-bitwarden-secret-id" }
     "vmauth-grafana-bearer-token" = { id = "replace-with-vmauth-grafana-bearer-token-bitwarden-secret-id" }
     "vmauth-logs-oidc-client-secret" = { id = "replace-with-vmauth-logs-oidc-client-secret-bitwarden-secret-id" }

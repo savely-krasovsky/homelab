@@ -1,0 +1,8 @@
+[Unit]
+Description=Check the Traefik access log size every five minutes
+
+[Timer]
+OnCalendar=*:00/5
+
+[Install]
+WantedBy=timers.target

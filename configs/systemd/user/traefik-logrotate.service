@@ -1,0 +1,8 @@
+[Unit]
+Description=Rotate the Traefik access log
+After=traefik.service
+
+[Service]
+Type=oneshot
+ExecCondition=/usr/bin/systemctl --user is-active --quiet traefik.service
+ExecStart=/usr/bin/logrotate --state %S/traefik-logrotate.status %E/logrotate/traefik.conf

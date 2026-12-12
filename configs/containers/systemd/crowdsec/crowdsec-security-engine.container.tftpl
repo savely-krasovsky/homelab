@@ -10,7 +10,6 @@ User=1000:1000
 Environment="COLLECTIONS=crowdsecurity/traefik crowdsecurity/appsec-virtual-patching"
 Environment=DISABLE_ONLINE_API=true
 Environment=GID=1000
-Secret=vmauth-crowdsec-bearer-token,type=env,target=VMAUTH_CROWDSEC_BEARER_TOKEN
 
 Label="glance.name=Crowdsec"
 Label="glance.icon=di:crowdsec"
@@ -27,6 +26,7 @@ Volume=/var/mnt/docker/app_data/crowdsec/config:/etc/crowdsec:Z
 Volume=%E/crowdsec/acquis.yaml:/etc/crowdsec/acquis.yaml:ro,Z
 Volume=%E/crowdsec/appsec.yaml:/etc/crowdsec/acquis.d/appsec.yaml:ro,Z
 Volume=/var/mnt/docker/app_data/crowdsec/staging:/staging:Z
+Volume=/var/mnt/docker/app_data/traefik/logs:/var/log/traefik:ro,z
 
 Pod=crowdsec.pod
 
@@ -34,5 +34,6 @@ Pod=crowdsec.pod
 ExecStartPre=/usr/bin/mountpoint -q /var/mnt/docker
 ExecStartPre=/usr/bin/test -d /var/mnt/docker/app_data
 ExecStartPre=/usr/bin/mkdir -p -m 0755 -- /var/mnt/docker/app_data/crowdsec/data /var/mnt/docker/app_data/crowdsec/config /var/mnt/docker/app_data/crowdsec/staging
+ExecStartPre=/usr/bin/mkdir -p -m 0700 -- /var/mnt/docker/app_data/traefik/logs
 TimeoutStartSec=900
 Restart=always

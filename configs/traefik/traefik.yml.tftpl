@@ -92,6 +92,8 @@ tracing:
 
 accessLog:
   format: json
+  filePath: /var/log/traefik/access.log
+  dualOutput: true
   fields:
     headers:
       names:

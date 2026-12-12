@@ -1,12 +1,6 @@
-source: victorialogs
-mode: tail
-log_level: info
-url: http://victoria:8427/vl/
-headers:
-  Authorization: "Bearer $${VMAUTH_CROWDSEC_BEARER_TOKEN}"
-wait_for_ready: 60s
-limit: 10000
-query: |
-  {service.name=traefik} | unpack_json
+source: file
+filename: /var/log/traefik/access.log
+# CrowdSec can start before Traefik creates the first log.
+force_inotify: true
 labels:
   type: traefik

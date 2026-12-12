@@ -249,7 +249,7 @@ locals {
     pocket-id = {
       paths   = ["containers/systemd/pocket-id.container"]
       restart = ["pocket-id.service"]
-      secrets = ["pocket-id-encryption-key", "pocket-id-maxmind-license-key"]
+      secrets = ["pocket-id-encryption-key", "pocket-id-maxmind-license-key", "vmauth-pocket-id-audit-token"]
     }
 
     prometheus-podman-exporter = {
@@ -403,6 +403,7 @@ locals {
         "vmauth-logs-oidc-client-secret",
         "vmauth-oidc-client-secret",
         "vmauth-pbs-bearer-token",
+        "vmauth-pocket-id-audit-token",
         "vmauth-pve-bearer-token",
         "vmauth-sso-cookie-secret",
         "vmauth-traces-oidc-client-secret",

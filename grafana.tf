@@ -20,6 +20,10 @@ data "grafana_data_source" "prometheus" {
   name = "prometheus"
 }
 
+data "grafana_data_source" "victoria_logs" {
+  name = "victoriametrics-logs-datasource"
+}
+
 locals {
   homelab_alerts = {
     homelab-scrape-target-down = {
@@ -78,6 +82,29 @@ locals {
       pending   = null
       panel_id  = null
       summary   = "Traefik has not polled CrowdSec decisions in the last 5 minutes"
+    }
+    homelab-pocket-id-audit = {
+      name           = "Pocket ID security changes"
+      datasource_uid = data.grafana_data_source.victoria_logs.uid
+      query_options  = { queryType = "stats" }
+      no_data_state  = "Ok"
+      # Count retries once and keep identities and raw metadata out of notifications.
+      query     = <<-LOGSQL
+        _time:5m {source_name="pocket-id-audit"} source:="pocket-id" _msg:in(
+          "ADMIN_GRANTED", "ADMIN_REVOKED", "PASSKEY_ADDED", "PASSKEY_REMOVED",
+          "API_KEY_CREATED", "API_KEY_RENEWED", "API_KEY_REVOKED",
+          "CLIENT_CREATED", "CLIENT_UPDATED", "CLIENT_DELETED",
+          "CLIENT_SECRET_CREATED", "CLIENT_SECRET_DELETED", "CLIENT_GROUP_ADDED", "CLIENT_GROUP_REMOVED",
+          "GROUP_UPDATED", "GROUP_DELETED", "GROUP_MEMBER_ADDED", "GROUP_MEMBER_REMOVED",
+          "LOGIN_CODE_CREATED", "TOKEN_SIGN_IN", "EMAIL_CHANGED", "ACCOUNT_DISABLED", "ACCOUNT_DELETED"
+        )
+        | rename _msg as event
+        | stats by (event) count_uniq(id) as events
+      LOGSQL
+      condition = "$A > 0"
+      pending   = null
+      panel_id  = null
+      summary   = "Pocket ID · {{ $labels.event }} × {{ printf \"%.0f\" $values.A.Value }}"
     }
     homelab-filesystem-space = {
       name      = "Filesystem usage above 85%"
@@ -143,7 +170,7 @@ resource "grafana_apps_rules_alertrule_v1beta1" "homelab" {
   spec {
     title          = each.value.name
     for            = each.value.pending
-    no_data_state  = "NoData"
+    no_data_state  = try(each.value.no_data_state, "NoData")
     exec_err_state = "Error"
 
     trigger {
@@ -168,21 +195,19 @@ resource "grafana_apps_rules_alertrule_v1beta1" "homelab" {
 
     expressions = {
       A = {
-        datasource_uid = data.grafana_data_source.prometheus.uid
+        datasource_uid = try(each.value.datasource_uid, data.grafana_data_source.prometheus.uid)
         query_type     = null
         source         = false
         relative_time_range = {
           from = "10m0s"
           to   = "0s"
         }
-        model = jsonencode({
+        model = jsonencode(merge({
           expr          = trimspace(each.value.query)
           refId         = "A"
-          instant       = true
-          range         = false
           intervalMs    = 1000
           maxDataPoints = 43200
-        })
+        }, try(each.value.query_options, { instant = true, range = false })))
       }
       B = {
         datasource_uid      = null

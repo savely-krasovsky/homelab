@@ -19,6 +19,8 @@ Environment=OTEL_LOGS_EXPORTER=otlp
 Environment=OTEL_METRICS_EXPORTER=otlp
 Environment=OTEL_EXPORTER_OTLP_ENDPOINT=http://grafana-alloy:4317
 Environment=OTEL_EXPORTER_OTLP_PROTOCOL=grpc
+Environment=AUDIT_LOG_STREAM_URL=http://victoria:8427/vl/insert/jsonline
+Secret=vmauth-pocket-id-audit-token,type=env,target=AUDIT_LOG_STREAM_KEY
 Secret=pocket-id-encryption-key,type=env,target=ENCRYPTION_KEY
 Secret=pocket-id-maxmind-license-key,type=env,target=MAXMIND_LICENSE_KEY
 

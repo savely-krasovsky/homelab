@@ -91,6 +91,15 @@ users:
           - "/vt/metrics"
         url_prefix: "http://127.0.0.1:10428/"
 
+  # Pocket ID sends the configured key verbatim with each NDJSON batch.
+  - name: pocket-id-audit
+    auth_token: "%%{VMAUTH_POCKET_ID_AUDIT_TOKEN}"
+    url_map:
+      - src_hosts: ["victoria:8427"]
+        src_paths: ["/vl/insert/jsonline"]
+        drop_src_path_prefix_parts: 1
+        url_prefix: "http://127.0.0.1:9428/?extra_fields=source_name=pocket-id-audit&_stream_fields=source_name&_msg_field=eventType"
+
   # Grafana: authenticated access to the existing backend APIs.
   - bearer_token: "%%{VMAUTH_GRAFANA_BEARER_TOKEN}"
     drop_src_path_prefix_parts: 1

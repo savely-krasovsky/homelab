@@ -12,6 +12,8 @@ Secret=mcp-telegram-api-hash,type=env,target=TELEGRAM_API_HASH
 Secret=mcp-telegram-2fa-password,type=env,target=TELEGRAM_2FA_PASSWORD
 
 Volume=/var/mnt/docker/app_data/mcp-telegram:/root/.mcp-telegram:Z
+# Replace the upstream file tools with a read-only inline attachment viewer.
+Volume=./media.js:/app/dist/tools/media.js:ro,Z
 Mount=type=image,source=supergateway.image,destination=/opt/supergateway,subpath=/usr/local/lib/node_modules/supergateway
 
 Network=systemd-mcp-telegram
@@ -27,4 +29,4 @@ ExecStartPre=/usr/bin/mkdir -p -m 0700 -- /var/mnt/docker/app_data/mcp-telegram
 Restart=always
 
 [Install]
-WantedBy=multi-user.target default.target
+WantedBy=default.target

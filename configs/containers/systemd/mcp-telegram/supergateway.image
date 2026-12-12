@@ -1,2 +1,7 @@
 [Image]
 Image=ghcr.io/supercorp-ai/supergateway:4.4.0
+Policy=missing
+
+[Service]
+# Recheck the image mount after Podman image pruning.
+RemainAfterExit=no

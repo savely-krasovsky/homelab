@@ -1,6 +1,8 @@
 [Build]
-ImageTag=localhost/mcp-telegram:1.48.1
+ImageTag=localhost/mcp-telegram:1.48.1-inline
 SetWorkingDirectory=https://github.com/mcp-telegram/mcp-telegram.git#v1.48.1
+File=Dockerfile
+PodmanArgs=--file=%E/containers/systemd/mcp-telegram/Containerfile.poppler
 
 [Service]
 TimeoutStartSec=900

@@ -15,8 +15,6 @@ binds:
             policies:
               mcpAuthentication:
                 issuer: https://id.${base_domain}
-                jwks:
-                  url: https://id.${base_domain}/.well-known/jwks.json
                 audiences: [https://mcp.${base_domain}/telegram]
                 resourceMetadata:
                   resource: https://mcp.${base_domain}/telegram
@@ -26,3 +24,19 @@ binds:
                   - allow: >-
                       jwt.sub == '${pocket_id_owner_id}' &&
                       'telegram:use' in (type(jwt.scope) == string ? jwt.scope.split(' ') : jwt.scope)
+              mcpAuthorization:
+                rules:
+                  - allow: >-
+                      mcp.tool.name in [
+                        'telegram-list-chats',
+                        'telegram-search-chats',
+                        'telegram-search-global',
+                        'telegram-search-messages',
+                        'telegram-read-messages',
+                        'telegram-read-attachment',
+                        'telegram-list-topics',
+                        'telegram-read-topic-messages',
+                        'telegram-get-discussion-message',
+                        'telegram-get-replies',
+                        'telegram-get-message-link'
+                      ]

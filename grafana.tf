@@ -52,6 +52,20 @@ locals {
       panel_id  = null
       summary   = "Traefik received HTTPS requests but CrowdSec parsed none in 10 minutes"
     }
+    homelab-crowdsec-appsec-stalled = {
+      name      = "CrowdSec AppSec stalled"
+      query     = <<-PROMQL
+        (
+          sum(increase(traefik_entrypoint_requests_total{entrypoint=~"websecure|podmanWebsecure"}[10m])) > 0
+          and max(present_over_time(cs_info[5m]))
+          unless sum(increase(cs_appsec_reqs_total[10m])) > 0
+        ) or vector(0)
+      PROMQL
+      condition = "$A > 0"
+      pending   = null
+      panel_id  = null
+      summary   = "Traefik received HTTPS requests but CrowdSec AppSec inspected none in 10 minutes"
+    }
     homelab-crowdsec-bouncer-stalled = {
       name      = "CrowdSec bouncer sync stalled"
       query     = <<-PROMQL

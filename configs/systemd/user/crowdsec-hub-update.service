@@ -1,0 +1,10 @@
+[Unit]
+Description=Update CrowdSec Hub and reload changed rules
+After=crowdsec-security-engine.service
+
+[Service]
+Type=oneshot
+ExecCondition=/usr/bin/systemctl --user is-active --quiet crowdsec-security-engine.service
+StandardInput=file:%E/crowdsec-hub/update.sh
+ExecStart=/usr/bin/podman exec -i crowdsec-security-engine sh -s
+TimeoutStartSec=10min

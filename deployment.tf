@@ -26,6 +26,16 @@ locals {
       secrets = ["crowdsec-auth-oidc-client-secret", "crowdsec-lapi-password"]
     }
 
+    crowdsec-hub-update = {
+      paths = [
+        "crowdsec-hub/update.sh",
+        "systemd/user/crowdsec-hub-update.service",
+        "systemd/user/crowdsec-hub-update.timer",
+      ]
+      restart = ["crowdsec-hub-update.timer"]
+      enable  = ["crowdsec-hub-update.timer"]
+    }
+
     davmail = {
       paths   = ["containers/systemd/davmail"]
       restart = ["davmail.service", "davmail-config-volume.service"]

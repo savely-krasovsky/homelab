@@ -1,0 +1,22 @@
+[Unit]
+Description=Falcosidekick UI event store
+
+[Container]
+Image=docker.io/library/redis:8.12.2
+ContainerName=falcosidekick-redis
+User=1000:1000
+Pod=falcosidekick.pod
+
+# Redis 8 includes the search module required by Falcosidekick UI.
+Exec=redis-server --bind 127.0.0.1 --maxmemory 256mb --maxmemory-policy allkeys-lru
+Volume=/var/mnt/docker/app_data/falcosidekick/redis:/data:Z
+HealthCmd=redis-cli FT._LIST
+HealthInterval=5s
+Notify=healthy
+
+[Service]
+ExecStartPre=/usr/bin/mountpoint -q /var/mnt/docker
+ExecStartPre=/usr/bin/test -d /var/mnt/docker/app_data
+ExecStartPre=/usr/bin/mkdir -p -m 0700 -- /var/mnt/docker/app_data/falcosidekick/redis
+TimeoutStartSec=900
+Restart=always

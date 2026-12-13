@@ -1,7 +1,7 @@
 http:
   middlewares:
     oauth2-proxy:
-      forwardAuth:
+      forwardAuth: &oauth2-proxy
         address: http://oauth2-proxy:4180/
         trustForwardHeader: true
         addAuthCookiesToResponse:
@@ -11,3 +11,18 @@ http:
           - Authorization
         maxBodySize: 1048576
         maxResponseBodySize: 1048576
+
+    oauth2-proxy-admin:
+      forwardAuth:
+        <<: *oauth2-proxy
+        address: http://oauth2-proxy:4180/?allowed_groups=${homelab_admin_group}
+        authRequestHeaders:
+          - Cookie
+
+    oauth2-proxy-gatus:
+      forwardAuth:
+        <<: *oauth2-proxy
+        # For client credentials without email, OAuth2 Proxy uses the signed subject.
+        address: http://oauth2-proxy:4180/oauth2/auth?allowed_emails=client-${gatus_client_id}
+        authRequestHeaders:
+          - Authorization

@@ -53,7 +53,7 @@ locals {
   homelab_groups = concat(local.admin_groups, [pocketid_group.homelab_users.id])
 
   oauth2_proxy_hosts = [
-    for host in ["alloy.grafana", "glance", "gopeed", "qb", "stash", "traefik"] :
+    for host in ["alloy.grafana", "falco", "glance", "gopeed", "qb", "stash", "traefik"] :
     "${host}.${var.site_config.base_domain}"
   ]
 

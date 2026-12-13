@@ -1,6 +1,7 @@
 # (Not So) Experimental Homelab
 
-Fedora CoreOS on Proxmox, rootless Podman and Quadlet applications managed with OpenTofu.
+Fedora CoreOS on Proxmox with Podman Quadlets managed by OpenTofu.
+Applications run rootless under `homelab`. Falco runs as a system service.
 Adapt storage, networking and accounts before using this configuration elsewhere.
 
 ## Architecture
@@ -100,6 +101,8 @@ Victoria also receives metrics and logs from PVE and PBS.
 | Service | Purpose |
 | --- | --- |
 | [CrowdSec](configs/containers/systemd/crowdsec/) | Intrusion detection and IP blocking via Traefik |
+| [Falco](configs/containers/systemd/falco.container) | Runtime detection on the FCOS VM using modern eBPF |
+| [Falcosidekick UI](configs/containers/systemd/falcosidekick/) | Search recent Falco events behind Pocket ID |
 | [OAuth2 Proxy](configs/containers/systemd/oauth2-proxy/) | Browser sign-in for Traefik-protected services |
 | [Pocket ID](configs/containers/systemd/pocket-id.container.tftpl) | Passkey sign-in and OpenID Connect provider |
 | [Remnawave](configs/containers/systemd/remnawave/) | Proxy management panel and subscription page |
@@ -127,8 +130,10 @@ Victoria also receives metrics and logs from PVE and PBS.
 2. Copy [terraform.tfvars.example](terraform.tfvars.example) to `terraform.tfvars`,
    set the values and run `chmod 600 terraform.tfvars`.
 3. Load the Proxmox SSH key into the agent and use the OpenTofu version required
-   by [main.tf](main.tf). Set separate keys for the `core` administrator and
-   the `homelab` deployment user. The Quadlet provider skips SSH host-key verification.
+   by [main.tf](main.tf). Set separate keys for `core`, `homelab` and system Quadlets.
+   Restrict the root deployment key to the source address seen by sshd after NAT.
+   The system provider verifies `system_ssh_host` against `~/.ssh/known_hosts`.
+   The rootless provider skips host-key verification.
 
 ```sh
 tofu init
@@ -149,15 +154,40 @@ tofu plan -replace=proxmox_virtual_environment_vm.fcos
 ```
 
 Apply with the same `-replace` argument after reviewing the plan.
+Verify the new SSH host key through the Proxmox console before trusting it for
+system deployments.
 
 ## Application changes
 
 Add files under `configs` and register them with their systemd units in
 `applications` in [deployment.tf](deployment.tf), then review and apply.
-The Quadlet provider deploys over SSH to `homelab`'s `~/.config` and strips
+The user provider deploys over SSH to `homelab`'s `~/.config` and strips
 the `.tftpl` suffix. Changes to the
 [shared container defaults](configs/containers/systemd/container.d/10-restart.conf)
 activate every application with containers. Check application readiness after applying.
+
+The separate `quadlet_deployment.falco` in [fcos.tf](fcos.tf) uses the system
+provider. Its SELinux domain `spc_t` permits BPF access. Falco looks up
+rootless Podman metadata through the restricted socket proxy. If Falco
+cannot start, check `socket-proxy.service` under `homelab` first.
+
+Falcosidekick UI, the Traefik dashboard and Grafana Alloy require both
+`oauth2_proxy_access` and `homelab_admins` in Pocket ID. If an old session
+lacks group claims, visit `/oauth2/start` on the affected host and grant the
+Groups scope. Gatus can only read Traefik's version and Alloy's health there.
+
+Point `falco.<domain>` at Traefik to search seven days of events in Falcosidekick UI.
+For older events, query `{source_name="falco"}` in VictoriaLogs. Both stores
+can contain command arguments and file paths. Treat their contents as sensitive.
+
+Falco sends events directly to Falcosidekick on host loopback. Alloy scrapes
+Falco on port 8765 through `host.containers.internal`. Keep this port closed
+to inbound traffic in the FCOS firewall. To check the agent on FCOS, run
+
+```sh
+curl -fsS http://127.0.0.1:8765/healthz
+curl -fsS http://127.0.0.1:8765/metrics
+```
 
 ## Secrets and updates
 

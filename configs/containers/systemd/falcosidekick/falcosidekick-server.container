@@ -1,0 +1,16 @@
+[Unit]
+Description=Falcosidekick event forwarding
+Wants=falcosidekick-ui.service
+After=falcosidekick-ui.service
+
+[Container]
+Image=docker.io/falcosecurity/falcosidekick:2.35.1
+ContainerName=falcosidekick-server
+User=1000:1000
+Pod=falcosidekick.pod
+
+Environment=WEBUI_URL=http://127.0.0.1:2802
+
+[Service]
+TimeoutStartSec=900
+Restart=always

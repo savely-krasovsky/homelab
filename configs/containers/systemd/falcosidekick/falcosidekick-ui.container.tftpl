@@ -1,0 +1,30 @@
+[Unit]
+Description=Falcosidekick UI
+Wants=falcosidekick-redis.service
+After=falcosidekick-redis.service
+
+[Container]
+Image=docker.io/falcosecurity/falcosidekick-ui:2.3.1
+ContainerName=falcosidekick-ui
+User=1000:1000
+Pod=falcosidekick.pod
+
+Environment=FALCOSIDEKICK_UI_REDIS_URL=127.0.0.1:6379
+Environment=FALCOSIDEKICK_UI_TTL=168h
+Environment=FALCOSIDEKICK_UI_DISABLEAUTH=true
+
+Label="glance.name=Falcosidekick UI"
+Label="glance.icon=di:falco"
+Label="glance.url=https://falco.${base_domain}"
+Label="glance.hide=false"
+
+# Only the UI login handshake needs POST. Event ingestion stays inside the pod.
+Label="traefik.enable=true"
+Label="traefik.docker.network=systemd-falcosidekick"
+Label="traefik.http.routers.falco.rule=Host(`falco.${base_domain}`) && (Method(`GET`) || Method(`HEAD`) || (Method(`POST`) && Path(`/api/v1/auth`)))"
+Label="traefik.http.routers.falco.middlewares=oauth2-proxy-admin@file"
+Label="traefik.http.services.falco.loadbalancer.server.port=2802"
+
+[Service]
+TimeoutStartSec=900
+Restart=always

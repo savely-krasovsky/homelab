@@ -1,0 +1,50 @@
+[Unit]
+Description=Falco runtime security monitoring
+After=user@1000.service
+
+[Container]
+Image=docker.io/falcosecurity/falco:0.45.2
+ContainerName=falco
+Network=host
+ReadOnly=true
+NoNewPrivileges=true
+
+# FCOS denies BPF program and map creation to container_t.
+SecurityLabelType=spc_t
+DropCapability=all
+AddCapability=CAP_BPF CAP_PERFMON CAP_SYS_PTRACE CAP_SYS_RESOURCE
+
+Volume=/proc:/host/proc:ro
+Volume=/sys/kernel/tracing:/sys/kernel/tracing:ro
+Volume=/etc/passwd:/host/etc/passwd:ro
+Volume=/etc/group:/host/etc/group:ro
+# Map homelab's private proxy directory to root inside this mount only.
+Mount=type=bind,src=/run/user/1000/socket-proxy,dst=/host/run/podman,ro,idmap=uids=1000-0-1;gids=1000-0-1
+
+# Keep the full event locally and forward it to Falcosidekick on the host.
+Exec=/usr/bin/falco \
+    -o json_output=true \
+    -o 'append_output[]={match: {source: syscall}, extra_fields: [proc.name, proc.pname, proc.pid, proc.ppid, proc.exepath, user.uid, container.id, container.name, container.image.repository, container.image.tag, fd.name, evt.type]}' \
+    -o http_output.enabled=true -o http_output.url=http://127.0.0.1:2801/ \
+    -o syslog_output.enabled=false -o log_syslog=false \
+    -o webserver.prometheus_metrics_enabled=true \
+    -o metrics.enabled=true -o metrics.output_rule=false
+HealthCmd=/usr/bin/curl -fsS --max-time 3 http://127.0.0.1:8765/healthz
+HealthInterval=30s
+HealthStartPeriod=20s
+LogDriver=k8s-file
+LogOpt=path=/var/log/falco/events.log
+LogOpt=max-size=16mb
+
+[Service]
+# The container plugin discovers available sockets at startup.
+ExecStartPre=/usr/bin/test -S /run/user/1000/socket-proxy/podman.sock
+# conmon creates 0640 files. Only the application group needs read access.
+ExecStartPre=/usr/bin/install -d -o root -g homelab -m 2750 /var/log/falco
+ExecStartPre=/usr/bin/chcon -t container_file_t /var/log/falco
+Restart=always
+RestartSec=10s
+TimeoutStartSec=900
+
+[Install]
+WantedBy=multi-user.target

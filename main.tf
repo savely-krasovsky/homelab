@@ -28,7 +28,7 @@ terraform {
     }
     quadlet = {
       source  = "savely-krasovsky/quadlet"
-      version = "0.4.4"
+      version = "0.5.1"
     }
   }
 }
@@ -82,4 +82,12 @@ provider "quadlet" {
   user                         = "homelab"
   private_key_file             = pathexpand(var.deployment_config.ssh_private_key_path)
   insecure_skip_host_key_check = true
+}
+
+provider "quadlet" {
+  alias            = "system"
+  scope            = "system"
+  host             = var.deployment_config.system_ssh_host
+  user             = "root"
+  private_key_file = pathexpand(var.deployment_config.system_ssh_private_key_path)
 }

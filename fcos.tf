@@ -9,6 +9,7 @@ locals {
     hostname : var.fcos_config.hostname,
     ssh_keys : var.fcos_config.ssh_authorized_keys.admin,
     homelab_ssh_keys : var.fcos_config.ssh_authorized_keys.applications,
+    system_ssh_keys : var.fcos_config.ssh_authorized_keys.system,
     root_ca : var.fcos_config.root_ca,
     fcos_mac_address : var.network_config.fcos_mac_address,
     fcos_ip : var.network_config.fcos_ip,
@@ -201,6 +202,18 @@ resource "quadlet_deployment" "reverse_proxy_network" {
   }
 }
 
+resource "quadlet_deployment" "falcosidekick_network" {
+  depends_on = [terraform_data.fcos_ready]
+
+  name    = "falcosidekick-network"
+  files   = local.deployment_files["falcosidekick-network"]
+  restart = ["falcosidekick-network.service"]
+
+  lifecycle {
+    replace_triggered_by = [proxmox_virtual_environment_vm.fcos]
+  }
+}
+
 resource "quadlet_deployment" "mcp_telegram_network" {
   depends_on = [terraform_data.fcos_ready]
 
@@ -225,9 +238,29 @@ resource "quadlet_deployment" "socket_proxy" {
   }
 }
 
+resource "quadlet_deployment" "falco" {
+  provider   = quadlet.system
+  depends_on = [quadlet_deployment.socket_proxy]
+
+  name = "falco"
+  files = {
+    "containers/systemd/falco.container" = file("${path.module}/configs/containers/systemd/falco.container")
+  }
+  restart = ["falco.service"]
+
+  lifecycle {
+    replace_triggered_by = [proxmox_virtual_environment_vm.fcos]
+  }
+}
+
 resource "quadlet_deployment" "applications" {
-  for_each   = local.applications
-  depends_on = [quadlet_deployment.reverse_proxy_network, quadlet_deployment.socket_proxy, quadlet_deployment.mcp_telegram_network]
+  for_each = local.applications
+  depends_on = [
+    quadlet_deployment.falcosidekick_network,
+    quadlet_deployment.mcp_telegram_network,
+    quadlet_deployment.reverse_proxy_network,
+    quadlet_deployment.socket_proxy,
+  ]
 
   name        = each.key
   files       = local.deployment_files[each.key]

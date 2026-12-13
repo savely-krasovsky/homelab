@@ -8,6 +8,11 @@ passwd:
     - name: core
       gid: 1001
   users:
+    - name: root
+      ssh_authorized_keys:
+%{ for _, ssh_key in system_ssh_keys ~}
+        - ${jsonencode(ssh_key)}
+%{ endfor ~}
     - name: core
       uid: 1001
       primary_group: core
@@ -30,6 +35,12 @@ passwd:
 
 storage:
   directories:
+    # Alloy can start before the system Quadlet on a fresh VM.
+    - path: /var/log/falco
+      mode: 0750
+      group:
+        name: homelab
+
     # Config dir
     - path: /var/home/homelab/.config
       user:

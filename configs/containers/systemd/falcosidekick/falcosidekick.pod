@@ -1,0 +1,13 @@
+[Unit]
+Description=Falcosidekick and event history
+Requires=falcosidekick-network.service
+After=falcosidekick-network.service
+
+[Pod]
+PodName=falcosidekick
+UserNS=keep-id:uid=1000,gid=1000
+Network=systemd-falcosidekick
+PublishPort=127.0.0.1:2801:2801
+
+[Install]
+WantedBy=default.target

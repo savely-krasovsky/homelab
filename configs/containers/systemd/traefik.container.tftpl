@@ -1,6 +1,6 @@
 [Unit]
-Requires=reverse-proxy-network.service
-After=reverse-proxy-network.service
+Requires=reverse-proxy-network.service falcosidekick-network.service
+After=reverse-proxy-network.service falcosidekick-network.service
 Description=Traefik Quadlet
 Wants=socket-proxy.service
 After=socket-proxy.service
@@ -30,7 +30,10 @@ Label="glance.hide=false"
 Label="traefik.enable=true"
 Label="traefik.http.routers.dashboard.rule=Host(`traefik.${base_domain}`) && (PathPrefix(`/api`) || PathPrefix(`/dashboard`))"
 Label="traefik.http.routers.dashboard.service=api@internal"
-Label="traefik.http.routers.dashboard.middlewares=oauth2-proxy@file"
+Label="traefik.http.routers.dashboard.middlewares=oauth2-proxy-admin@file"
+Label="traefik.http.routers.dashboard-gatus.rule=Host(`traefik.${base_domain}`) && Method(`GET`) && Path(`/api/version`) && HeaderRegexp(`Authorization`, `^Bearer .+`)"
+Label="traefik.http.routers.dashboard-gatus.service=api@internal"
+Label="traefik.http.routers.dashboard-gatus.middlewares=oauth2-proxy-gatus@file"
 
 Volume=%E/traefik/traefik.yml:/etc/traefik/traefik.yml:Z
 Volume=%E/traefik/file:/etc/traefik/file:Z
@@ -41,6 +44,7 @@ Volume=/var/mnt/docker/app_data/traefik/logs:/var/log/traefik:z
 Volume=%t/socket-proxy:/run/socket-proxy:ro,z
 
 Network=systemd-reverse-proxy
+Network=systemd-falcosidekick
 NetworkAlias=cloud.${base_domain}
 NetworkAlias=collabora.${base_domain}
 NetworkAlias=id.${base_domain}

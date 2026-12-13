@@ -2,6 +2,12 @@
 # Paths name files or directories inside configs, including addressed drop-ins.
 # Secret names are explicit; shared secrets appear in each consumer.
 locals {
+  networks = {
+    falcosidekick-network = ["containers/systemd/networks/falcosidekick.network"]
+    mcp-telegram-network  = ["containers/systemd/networks/mcp-telegram.network"]
+    reverse-proxy         = ["containers/systemd/networks/reverse-proxy.network"]
+  }
+
   applications = {
     actual-budget = {
       paths   = ["containers/systemd/actual-budget.container"]
@@ -54,6 +60,11 @@ locals {
     element-web = {
       paths   = ["containers/systemd/element-web.container", "element/web.json"]
       restart = ["element-web.service"]
+    }
+
+    falcosidekick = {
+      paths   = ["containers/systemd/falcosidekick"]
+      restart = ["falcosidekick-pod.service"]
     }
 
     forward-info-bot = {
@@ -419,11 +430,8 @@ locals {
 
   deployment_paths = merge(
     { for name, app in local.applications : name => app.paths },
-    {
-      mcp-telegram-network = ["containers/systemd/networks/mcp-telegram.network"]
-      reverse-proxy        = ["containers/systemd/networks/reverse-proxy.network"]
-      socket-proxy         = ["containers/systemd/socket-proxy.container"]
-    },
+    local.networks,
+    { socket-proxy = ["containers/systemd/socket-proxy.container"] },
   )
 
   deployment_sources = {

@@ -33,11 +33,27 @@ loki.source.docker "podman" {
   relabel_rules = discovery.relabel.docker.rules
 }
 
+// System Quadlets are outside the rootless Podman socket.
+loki.source.file "falco" {
+  targets    = [{ __path__ = "/var/log/falco/events.log", source_name = "falco", container_name = "falco" }]
+  forward_to = [loki.process.falco.receiver]
+}
+
+loki.process "falco" {
+  stage.cri {}
+
+  stage.match {
+    selector = `{stream="stderr"}`
+    action   = "drop"
+  }
+  forward_to = [loki.write.victoria_logs.receiver]
+}
+
 loki.write "victoria_logs" {
   endpoint {
     // Services name their message field differently; VictoriaLogs picks the first one present.
-    // Traefik logs some errors with no message field at all, hence the trailing error.
-    url          = "http://victoria:8427/vl/insert/loki/api/v1/push?_stream_fields=source_name,container_name&_msg_field=_msg,msg,message,log,fields.message,error"
+    // Use error for Traefik errors and output for Falco's structured events.
+    url          = "http://victoria:8427/vl/insert/loki/api/v1/push?_stream_fields=source_name,container_name&_msg_field=_msg,msg,message,log,fields.message,error,output"
     bearer_token = local.file.vmauth_token.content
   }
 }
@@ -47,6 +63,7 @@ prometheus.scrape "scrape_metrics" {
     { __address__ = "${pve_ip}:9290" }, // ipmi_exporter
     { __address__ = "host.containers.internal:9100" }, // node_exporter
     { __address__ = "host.containers.internal:9558" }, // systemd_exporter
+    { __address__ = "host.containers.internal:8765" }, // Falco
   ]
   forward_to      = [prometheus.remote_write.victoria_metrics.receiver]
   scrape_interval = "10s"

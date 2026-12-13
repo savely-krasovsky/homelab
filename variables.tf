@@ -65,6 +65,7 @@ variable "fcos_config" {
     ssh_authorized_keys = object({
       admin        = set(string)
       applications = set(string)
+      system       = set(string)
     })
 
     storage = object({
@@ -82,9 +83,10 @@ variable "fcos_config" {
   validation {
     condition = (
       length(var.fcos_config.ssh_authorized_keys.admin) > 0 &&
-      length(var.fcos_config.ssh_authorized_keys.applications) > 0
+      length(var.fcos_config.ssh_authorized_keys.applications) > 0 &&
+      length(var.fcos_config.ssh_authorized_keys.system) > 0
     )
-    error_message = "Configure at least one SSH key for each of the core and homelab users."
+    error_message = "Configure at least one SSH key for each of core, homelab and root."
   }
 
   validation {
@@ -100,7 +102,9 @@ variable "fcos_config" {
 variable "deployment_config" {
   description = "Machine-local settings used by OpenTofu to deploy applications over SSH."
   type = object({
-    ssh_private_key_path = string
+    ssh_private_key_path        = string
+    system_ssh_host             = string
+    system_ssh_private_key_path = string
   })
 }
 

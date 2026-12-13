@@ -11,7 +11,7 @@ UserNS=keep-id:uid=65534,gid=65534
 Environment=SP_PROXYSOCKETENDPOINT=/run/socket-proxy/podman.sock
 # Exact paths only; all unlisted methods and endpoints are denied.
 Environment=SP_ALLOW_GET=(/v[0-9]+[.][0-9]+([.][0-9]+)?)?/(_ping|version|containers/json|containers/[A-Za-z0-9][A-Za-z0-9_.-]*/(json|logs)|networks|events)
-Environment=SP_ALLOW_GET_2=(/v[0-9]+[.][0-9]+([.][0-9]+)?)?/libpod/(_ping|containers/(json|stats)|images/json|networks/json|pods/json|volumes/json|info|events)
+Environment=SP_ALLOW_GET_2=(/v[0-9]+[.][0-9]+([.][0-9]+)?)?/libpod/(_ping|containers/(json|stats|([0-9a-f]{12}|[0-9a-f]{64})/json)|images/json|networks/json|pods/json|volumes/json|info|events)
 Environment=SP_ALLOW_HEAD=(/v[0-9]+[.][0-9]+([.][0-9]+)?)?/_ping
 
 Volume=%t/podman/podman.sock:/var/run/docker.sock:ro

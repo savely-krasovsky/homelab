@@ -32,7 +32,10 @@ Exec=run --server.http.listen-addr=0.0.0.0:12345 --storage.path=/var/lib/alloy/d
 
 Label="traefik.enable=true"
 Label="traefik.http.routers.grafana-alloy.rule=Host(`alloy.grafana.${base_domain}`)"
-Label="traefik.http.routers.grafana-alloy.middlewares=oauth2-proxy@file"
+Label="traefik.http.routers.grafana-alloy.middlewares=oauth2-proxy-admin@file"
+Label="traefik.http.routers.grafana-alloy-gatus.rule=Host(`alloy.grafana.${base_domain}`) && Method(`GET`) && Path(`/-/healthy`) && HeaderRegexp(`Authorization`, `^Bearer .+`)"
+Label="traefik.http.routers.grafana-alloy-gatus.service=grafana-alloy"
+Label="traefik.http.routers.grafana-alloy-gatus.middlewares=oauth2-proxy-gatus@file"
 Label="traefik.http.services.grafana-alloy.loadbalancer.server.port=12345"
 
 Label="alloy.metrics.enable=true"
@@ -40,6 +43,7 @@ Label="alloy.metrics.port=12345"
 
 Volume=%E/alloy/config.alloy:/etc/alloy/config.alloy:Z
 Volume=/var/mnt/docker/app_data/alloy:/var/lib/alloy/data:Z
+Volume=/var/log/falco:/var/log/falco:ro
 
 Volume=%t/socket-proxy:/run/socket-proxy:ro,z
 

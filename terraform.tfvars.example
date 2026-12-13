@@ -40,6 +40,10 @@ fcos_config = {
     applications = [
       "ssh-ed25519 replace-with-application-deployment-public-key",
     ]
+    system = [
+      # Use the client address as seen by sshd, including any source NAT.
+      "restrict,from=\"192.0.2.1\" ssh-ed25519 replace-with-system-deployment-public-key",
+    ]
   }
 
   storage = {
@@ -55,7 +59,9 @@ fcos_config = {
 }
 
 deployment_config = {
-  ssh_private_key_path = "/home/user/.ssh/homelab-deployment"
+  ssh_private_key_path        = "/home/user/.ssh/homelab-deployment"
+  system_ssh_host             = "fcos.lan"
+  system_ssh_private_key_path = "~/.ssh/quadlet_system"
 }
 
 gatus_config = {

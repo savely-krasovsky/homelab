@@ -1,0 +1,37 @@
+[Unit]
+Requires=reverse-proxy-network.service
+After=reverse-proxy-network.service
+Description=Prusa Connect printer certificate
+Wants=step-ca.service
+After=step-ca.service
+
+[Container]
+Image=docker.io/goacme/lego:v5.10.2
+ContainerName=prusa-connect-acme
+
+User=1000:1000
+UserNS=keep-id
+ReadOnly=true
+NoNewPrivileges=true
+DropCapability=all
+AddCapability=NET_BIND_SERVICE
+
+Environment=LEGO_CA_CERTIFICATES=/acme/root.crt
+Volume=/var/mnt/docker/app_data/prusa-connect/lego:/acme:z
+
+# step-ca reaches lego's HTTP-01 listener directly over Podman DNS.
+Network=systemd-reverse-proxy
+NetworkAlias=prusa.home.arpa
+
+Exec=run --server=https://ca.${base_domain}/acme/homelab/directory --email=${email} --accept-tos --path=/acme \
+    --domains=prusa.home.arpa --http --key-type=EC256 --no-bundle --ari-disable --no-random-sleep
+
+[Service]
+Type=oneshot
+ExecStartPre=/usr/bin/mountpoint -q /var/mnt/docker
+ExecStartPre=/usr/bin/test -d /var/mnt/docker/app_data
+ExecStartPre=/usr/bin/mkdir -p -m 0700 -- /var/mnt/docker/app_data/prusa-connect/lego
+ExecStartPre=/usr/bin/install -m 0600 %E/step-ca/root_ca.crt /var/mnt/docker/app_data/prusa-connect/lego/root.crt
+ExecStartPost=/usr/bin/openssl x509 -in /var/mnt/docker/app_data/prusa-connect/lego/certificates/prusa.home.arpa.issuer.crt \
+    -outform DER -out /var/mnt/docker/app_data/prusa-connect/lego/certificates/connect.der
+TimeoutStartSec=900

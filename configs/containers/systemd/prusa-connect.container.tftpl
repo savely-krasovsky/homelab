@@ -1,0 +1,59 @@
+[Unit]
+Requires=reverse-proxy-network.service
+After=reverse-proxy-network.service
+Description=Prusa Connect Local Quadlet
+Wants=traefik.service pocket-id.service prusa-connect-acme.service
+After=traefik.service pocket-id.service prusa-connect-acme.service
+
+[Container]
+Image=ghcr.io/prusa3d/prusa-connect:0.1.0-beta.3
+ContainerName=prusa-connect
+
+User=10001:10001
+UserNS=keep-id:uid=10001,gid=10001
+ReadOnly=true
+NoNewPrivileges=true
+DropCapability=all
+
+Label="glance.name=Prusa Connect Local"
+Label="glance.icon=https://prusa.${base_domain}/icons/icon.svg"
+Label="glance.url=https://prusa.${base_domain}"
+Label="glance.description=3D Printer Management"
+Label="glance.hide=false"
+
+Label="traefik.enable=true"
+Label="traefik.http.routers.prusa-connect.rule=Host(`prusa.${base_domain}`) && !PathPrefix(`/p/`)"
+Label="traefik.http.services.prusa-connect.loadbalancer.server.port=8080"
+
+# Buddy firmware needs a short certificate chain and its own TLS 1.2 listener.
+Label="traefik.tcp.routers.prusa-printer.entrypoints=websecure"
+Label="traefik.tcp.routers.prusa-printer.rule=HostSNI(`prusa.home.arpa`) && ClientIP(`192.168.0.0/16`)"
+Label="traefik.tcp.routers.prusa-printer.tls.passthrough=true"
+Label="traefik.tcp.services.prusa-printer.loadbalancer.server.port=8443"
+
+Label="alloy.metrics.enable=true"
+Label="alloy.metrics.port=9090"
+
+Volume=%E/prusa-connect/config.yaml:/config/config.yaml:ro,Z
+Volume=/var/mnt/docker/app_data/prusa-connect/config.d:/config/config.d:Z
+Volume=/var/mnt/docker/app_data/prusa-connect/lego/certificates:/config/config.d/certs:ro,z
+Volume=/var/mnt/docker/app_data/prusa-connect/storage:/storage:Z
+Volume=/var/mnt/docker/app_data/prusa-connect/data:/data:Z
+Volume=/var/mnt/docker/app_data/prusa-connect/files:/files:Z
+Volume=prusa-connect-tmp:/tmp:U
+
+Network=systemd-reverse-proxy
+
+HealthCmd=["/prusa_connect", "core", "healthcheck"]
+HealthInterval=10s
+Notify=healthy
+
+[Service]
+ExecStartPre=/usr/bin/mountpoint -q /var/mnt/docker
+ExecStartPre=/usr/bin/test -d /var/mnt/docker/app_data
+ExecStartPre=/usr/bin/mkdir -p -m 0700 -- /var/mnt/docker/app_data/prusa-connect/config.d /var/mnt/docker/app_data/prusa-connect/storage /var/mnt/docker/app_data/prusa-connect/data /var/mnt/docker/app_data/prusa-connect/files
+TimeoutStartSec=900
+Restart=always
+
+[Install]
+WantedBy=multi-user.target default.target

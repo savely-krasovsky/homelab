@@ -269,6 +269,17 @@ locals {
       restart = ["prometheus-podman-exporter.service"]
     }
 
+    prusa-connect = {
+      paths = [
+        "containers/systemd/prusa-connect.container",
+        "containers/systemd/prusa-connect-acme.container",
+        "systemd/user/prusa-connect-acme.timer",
+        "prusa-connect",
+      ]
+      restart = ["prusa-connect.service", "prusa-connect-acme.timer"]
+      enable  = ["prusa-connect-acme.timer"]
+    }
+
     prusa-exporter = {
       paths   = ["containers/systemd/prusa-exporter.container", "prusa-exporter"]
       restart = ["prusa-exporter.service"]

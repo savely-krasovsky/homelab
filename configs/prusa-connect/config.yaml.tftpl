@@ -1,0 +1,42 @@
+core:
+  api:
+    allowed_origins:
+      - https://prusa.${base_domain}
+  frontend:
+    printer_address: https://prusa.home.arpa
+    printer_custom_ca: true
+  principal: "${pocket_id_owner_id}"
+  auth:
+    issuer: https://id.${base_domain}
+    provider_name: Pocket ID
+    client_id: "${prusa_connect_client_id}"
+    redirect_uri: https://prusa.${base_domain}/api/v1/auth/callback
+  connectors:
+    xbuddy:
+      type: xbuddy
+      config:
+        mode: token
+        listener:
+          addr: ":8443"
+          tls:
+            certificate: /config/config.d/certs/prusa.home.arpa.crt
+            key: /config/config.d/certs/prusa.home.arpa.key
+  discovery:
+    enabled: false
+  observability:
+    enabled: true
+    addr: ":9090"
+  upgrade:
+    enabled: false
+
+resources:
+  storage:
+    local:
+      type: filesystem
+      config:
+        root: /storage
+  history:
+    past:
+      type: core/sqlite
+      config:
+        path: /config/config.d/history.db

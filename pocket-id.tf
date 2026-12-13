@@ -76,6 +76,7 @@ locals {
     opencloud_client_id        = pocketid_client.opencloud.id
     opengist_client_id         = pocketid_client.opengist.id
     outline_client_id          = pocketid_client.outline.id
+    prusa_connect_client_id    = pocketid_client.prusa_connect.id
     tranquil_pds_client_id     = pocketid_client.tranquil_pds.id
     victoria_logs_client_id    = pocketid_client.victoria_logs.id
     victoria_metrics_client_id = pocketid_client.victoria_metrics.id
@@ -232,6 +233,15 @@ resource "pocketid_client" "proxmox" {
   allowed_user_groups       = local.admin_groups
   logo_url                  = "${local.selfhst_icons}/proxmox.svg"
   dark_logo_url             = "${local.selfhst_icons}/proxmox-light.svg"
+}
+
+resource "pocketid_client" "prusa_connect" {
+  name                = "Prusa Connect Local"
+  launch_url          = "https://prusa.${var.site_config.base_domain}"
+  callback_urls       = ["https://prusa.${var.site_config.base_domain}/api/v1/auth/callback"]
+  is_public           = true
+  pkce_enabled        = true
+  allowed_user_groups = local.admin_groups
 }
 
 resource "pocketid_client" "remnawave" {

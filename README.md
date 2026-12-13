@@ -73,7 +73,7 @@ from snapshots of the `personal` and `observability` datasets.
 | Security | [nftables] host firewall · [CrowdSec] · [Falco] · [Falcosidekick] alerts via Telegram |
 | Telemetry | [Grafana Alloy] → [VictoriaMetrics, VictoriaLogs and VictoriaTraces] |
 | Monitoring | [Grafana] [dashboards](dashboards/) and [alerts](grafana.tf) · [Podman Exporter] · [Gatus] on a VPS |
-| Home devices | [RMQTT] and [Telegraf] for Shelly power readings · [Prusa Exporter] for 3D printers |
+| Home devices | [RMQTT] and [Telegraf] for Shelly power readings · [Prusa Connect Local] and [Prusa Exporter] for 3D printers |
 
 ## Guides
 
@@ -114,6 +114,7 @@ from snapshots of the `personal` and `observability` datasets.
 [Plex]: configs/containers/systemd/plex.container.tftpl
 [Pocket ID]: configs/containers/systemd/pocket-id.container.tftpl
 [Podman Exporter]: configs/containers/systemd/prometheus-podman-exporter.container.tftpl
+[Prusa Connect Local]: configs/containers/systemd/prusa-connect.container.tftpl
 [Prusa Exporter]: configs/containers/systemd/prusa-exporter.container.tftpl
 [qBittorrent]: configs/containers/systemd/qbittorrent.container.tftpl
 [Remark42]: configs/containers/systemd/remark42.container.tftpl

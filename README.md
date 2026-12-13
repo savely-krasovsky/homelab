@@ -1,204 +1,133 @@
 # (Not So) Experimental Homelab
 
-Fedora CoreOS on Proxmox with Podman Quadlets managed by OpenTofu.
-Applications run rootless under `homelab`. Falco runs as a system service.
-Adapt storage, networking and accounts before using this configuration elsewhere.
+OpenTofu configuration for a Fedora CoreOS VM on Proxmox VE and its rootless Podman services.
+
+[Architecture](#architecture) · [Services](#services) · [Guides](#guides)
+
+## Highlights
+
+- **Replaceable Fedora CoreOS VM** with a persistent ZFS data zvol and four VirtIO-FS shares
+- **Per-application [Quadlet deployments][Quadlet provider]** with explicit systemd units and secret dependencies
+- **Podman secrets outside OpenTofu state** via ephemeral Bitwarden reads and write-only arguments
+- **Passkey-based SSO** through Pocket ID, directly over OIDC or via OAuth2 Proxy
+- **Restricted Podman API access** through a [socket proxy] with an allowlist of read-only endpoints
+- **CrowdSec AppSec** filtering on Traefik HTTPS routes and **eBPF runtime monitoring** with Falco
+- **Intel Arc Pro B50 passthrough** for video transcoding, photo analysis and local text embeddings
+- **Daily off-site backups** of the data disk and selected files to both Backblaze B2 and Storj
+- **External access checks** from a VPS using authenticated and anonymous probes on the same routes
 
 ## Architecture
 
 ```mermaid
-flowchart TB
-    tofu["OpenTofu"]
-    gatus["Gatus on a separate VPS"]
-
-    subgraph host["Proxmox host"]
-        pve["Proxmox VE"]
-        fcos["Fedora CoreOS VM<br/>Quadlet applications"]
-        pbs["Proxmox Backup Server VM"]
-
-        pve -->|VM and ZFS storage| fcos
-        pve -->|Disk and file backups| pbs
+flowchart LR
+    subgraph home["Home server"]
+        pve("Proxmox VE<br/>ZFS storage")
+        apps("Application VM<br/>Fedora CoreOS")
+        pbs("Backup VM<br/>Proxmox Backup Server")
+        pve -->|Disk and shares| apps
+        pve -->|Backup jobs| pbs
     end
 
-    tofu -. Provisions VM .-> pve
-    tofu -. Deploys apps over SSH .-> fcos
-    gatus -->|Availability checks| fcos
-    pbs -->|S3| cloud["Backblaze B2 and Storj"]
+    subgraph offsite["Off site"]
+        gatus("Gatus<br/>Monitoring VPS")
+        stores("Backblaze B2<br/>Storj")
+    end
+
+    apps ---|Probes| gatus
+    pbs -->|S3| stores
+
+    classDef local fill:#def5ef,stroke:#479787,color:#124c43
+    classDef external fill:#eaf2fb,stroke:#7199cb,color:#17385f
+    class pve,apps,pbs local
+    class gatus,stores external
+    style home fill:none,stroke:#94a3b8
+    style offsite fill:none,stroke:#94a3b8
 ```
 
-Traefik, Alloy, Victoria and Grafana run alongside the other Quadlet applications.
-Traefik sends telemetry to Alloy.
-Victoria also receives metrics and logs from PVE and PBS.
+OpenTofu provisions the [application VM](fcos.tf) from [Butane](butane/) and
+deploys [Quadlets](deployment.tf) over SSH. Traefik, the observability stack
+and the other applications run as `homelab`. Falco runs as a system Quadlet.
 
-## Layout
-
-- Fedora CoreOS VM and first-boot configuration in [fcos.tf](fcos.tf) and [butane/](butane/).
-- Application deployments and Quadlets in [deployment.tf](deployment.tf) and [configs/](configs/).
-- Operational guides for [storage and backups](docs/storage.md), [external Gatus](docs/gatus.md)
-  and the [IPFS blog mirror](docs/ipfs.md).
+The backup VM is managed separately. OpenTofu schedules [Proxmox backup jobs](backups.tf)
+for the data disk. A [hook](pve/file-backup.sh.tftpl) archives selected files
+from snapshots of the `personal` and `observability` datasets.
 
 ## Services
 
-### Personal productivity
-
-| Service | Purpose |
+| Daily use | Applications |
 | --- | --- |
-| [Actual Budget](configs/containers/systemd/actual-budget.container.tftpl) | Personal budgeting |
-| [Glance](configs/glance/) | Homelab start page |
-| [Karakeep](configs/containers/systemd/karakeep/) | Bookmark management and web archiving |
-| [Miniflux](configs/containers/systemd/miniflux/) | RSS and Atom feed reader |
-| [Nogon](configs/containers/systemd/nogon/) | Search for previously visited web pages |
-| [Outline](configs/containers/systemd/outline/) | Collaborative wiki and knowledge base |
-| [SilverBullet](configs/containers/systemd/silverbullet.container.tftpl) | Personal Markdown notes and wiki |
+| Photos and files | [Immich] · [OpenCloud] with Collabora · [Static Web Server] for Immich map tiles |
+| Reading | [Miniflux] feeds · [Karakeep] bookmarks · [Nogon] semantic search over browsing history |
+| Personal tools | [Glance] start page · [SilverBullet] notes · [Outline] wiki · [Actual Budget] |
+| Media | [Plex] streaming · [Stash] catalog · [Gopeed] and [qBittorrent] downloads |
+| Matrix | [Synapse and MAS] · [Element Web] · [Element Admin] · [Element Call] · [MatrixRTC] |
+| Mail and bots | [DavMail] for Exchange · [Masked Email Bot] · [Forward Info Bot] |
+| Publishing | [Blog] · [Remark42] comments · [GoatCounter] analytics · [IPFS mirror] |
+| AT Protocol | [Tranquil PDS] for personal data · [Tangled Knot] for Git hosting |
+| Dev tools and AI | [Opengist] snippets · [Open WebUI] · Read-only [MCP Telegram] via [agentgateway] |
 
-### Files, photos and media
-
-| Service | Purpose |
+| Infrastructure | Services |
 | --- | --- |
-| [Gopeed](configs/containers/systemd/gopeed.container.tftpl) | Download manager |
-| [Immich](configs/containers/systemd/immich/) | Photo and video backup and browsing |
-| [OpenCloud](configs/containers/systemd/opencloud/) | File sync, sharing and collaborative editing with Collabora |
-| [Plex](configs/containers/systemd/plex.container.tftpl) | Media streaming |
-| [qBittorrent](configs/containers/systemd/qbittorrent.container.tftpl) | BitTorrent client |
-| [Stash](configs/containers/systemd/stash.container.tftpl) | Media catalog and browser |
+| Identity and TLS | [Pocket ID] · [OAuth2 Proxy] · [step-ca] for private certificates |
+| Networking | [Traefik] reverse proxy · [Remnawave] proxy management · [SOCKS5 proxy] |
+| Security | [nftables] host firewall · [CrowdSec] · [Falco] · [Falcosidekick] alerts via Telegram |
+| Telemetry | [Grafana Alloy] → [VictoriaMetrics, VictoriaLogs and VictoriaTraces] |
+| Monitoring | [Grafana] [dashboards](dashboards/) and [alerts](grafana.tf) · [Podman Exporter] · [Gatus] on a VPS |
+| Home devices | [RMQTT] and [Telegraf] for Shelly power readings · [Prusa Exporter] for 3D printers |
 
-### Messaging, email and social
+## Guides
 
-| Service | Purpose |
-| --- | --- |
-| [DavMail](configs/containers/systemd/davmail/) | Exchange gateway for mail, calendars and contacts |
-| [Element Admin](configs/containers/systemd/element-admin.container.tftpl) | Web console for Matrix administration |
-| [Element Call](configs/containers/systemd/element-call.container.tftpl) | Web app for Matrix voice and video calls |
-| [Element Web](configs/containers/systemd/element-web.container.tftpl) | Matrix web client |
-| [Forward Info Bot](configs/containers/systemd/forward-info-bot.container.tftpl) | Telegram bot for inspecting forwarded messages |
-| [Masked Email Bot](configs/containers/systemd/masked-email-bot.container.tftpl) | Telegram bot for masked email aliases |
-| [Matrix](configs/containers/systemd/matrix/) | Synapse homeserver and Matrix Authentication Service |
-| [MatrixRTC](configs/containers/systemd/matrix-rtc/) | LiveKit media and authorization backend for Matrix calls |
-| [Tranquil PDS](configs/containers/systemd/tranquil-pds/) | Personal Data Server for AT Protocol |
+[Deployment and updates](docs/deployment.md) · [Storage and backups](docs/storage.md) · [External monitoring](docs/gatus.md) · [IPFS blog mirror](docs/ipfs.md)
 
-### Web publishing
-
-| Service | Purpose |
-| --- | --- |
-| [Blog](configs/sws/blog.toml.tftpl) | Static blog hosting |
-| [GoatCounter](configs/containers/systemd/goatcounter/) | Website analytics |
-| [IPFS (Kubo)](configs/containers/systemd/ipfs/) | Publishes the blog mirror over IPFS and IPNS |
-| [Remark42](configs/containers/systemd/remark42.container.tftpl) | Blog comments |
-| [Static Web Server](configs/containers/systemd/static-web-server.container.tftpl) | Static files and map tiles for Immich |
-
-### Developer tools and AI
-
-| Service | Purpose |
-| --- | --- |
-| [agentgateway](configs/agentgateway/) | Shared gateway for MCP servers |
-| [MCP Telegram](configs/containers/systemd/mcp-telegram/) | MCP server for Telegram |
-| [Open WebUI](configs/containers/systemd/open-webui/) | Web chat interface for language models |
-| [Opengist](configs/containers/systemd/opengist.container.tftpl) | Git-backed snippet sharing |
-| [Tangled Knot](configs/containers/systemd/tangled.container.tftpl) | Git repository hosting for Tangled |
-
-### Networking and access
-
-| Service | Purpose |
-| --- | --- |
-| [CrowdSec](configs/containers/systemd/crowdsec/) | Intrusion detection and IP blocking via Traefik |
-| [Falco](configs/containers/systemd/falco.container) | Runtime detection on the FCOS VM using modern eBPF |
-| [Falcosidekick UI](configs/containers/systemd/falcosidekick/) | Search recent Falco events behind Pocket ID |
-| [OAuth2 Proxy](configs/containers/systemd/oauth2-proxy/) | Browser sign-in for Traefik-protected services |
-| [Pocket ID](configs/containers/systemd/pocket-id.container.tftpl) | Passkey sign-in and OpenID Connect provider |
-| [Remnawave](configs/containers/systemd/remnawave/) | Proxy management panel and subscription page |
-| [SOCKS5 proxy](configs/containers/systemd/socks5.container.tftpl) | Authenticated SOCKS5 proxy via 3proxy |
-| [step-ca](configs/containers/systemd/step-ca.container.tftpl) | Private certificate authority |
-| [Traefik](configs/traefik/) | Reverse proxy and TLS routing |
-
-### Observability and MQTT
-
-| Service | Purpose |
-| --- | --- |
-| [Gatus](ch-vps01/gatus/config.yml.tftpl) | Availability checks from a separate VPS |
-| [Grafana](configs/containers/systemd/grafana.container.tftpl) | Dashboards for metrics, logs and traces |
-| [Grafana Alloy](configs/alloy/) | Collects and forwards metrics, logs and traces |
-| [Prometheus Podman Exporter](configs/containers/systemd/prometheus-podman-exporter.container.tftpl) | Prometheus metrics for Podman |
-| [Prusa Exporter](configs/containers/systemd/prusa-exporter.container.tftpl) | Prometheus metrics for Prusa 3D printers |
-| [RMQTT](configs/containers/systemd/rmqtt.container.tftpl) | MQTT message broker |
-| [Telegraf](configs/telegraf/) | Collects metrics from MQTT |
-| [VictoriaMetrics, VictoriaLogs and VictoriaTraces](configs/containers/systemd/victoria/) | Telemetry storage with vmauth for access control |
-
-## Setup
-
-1. Prepare Proxmox API and SSH access, [host storage](docs/storage.md), DNS,
-   CA trust and the required Bitwarden, Cloudflare, OIDC and backup accounts.
-2. Copy [terraform.tfvars.example](terraform.tfvars.example) to `terraform.tfvars`,
-   set the values and run `chmod 600 terraform.tfvars`.
-3. Load the Proxmox SSH key into the agent and use the OpenTofu version required
-   by [main.tf](main.tf). Set separate keys for `core`, `homelab` and system Quadlets.
-   Restrict the root deployment key to the source address seen by sshd after NAT.
-   The system provider verifies `system_ssh_host` against `~/.ssh/known_hosts`.
-   The rootless provider skips host-key verification.
-
-```sh
-tofu init
-tofu validate
-tofu plan
-tofu apply
-```
-
-## Fedora CoreOS replacement
-
-Changes to the Ignition snippet replace the VM and its OS disk. The new VM
-reattaches the external data zvol and VirtIO-FS shares and redeploys applications.
-Keep the OpenTofu state and review the plan while the current VM is reachable.
-Use the following command to plan a manual replacement.
-
-```sh
-tofu plan -replace=proxmox_virtual_environment_vm.fcos
-```
-
-Apply with the same `-replace` argument after reviewing the plan.
-Verify the new SSH host key through the Proxmox console before trusting it for
-system deployments.
-
-## Application changes
-
-Add files under `configs` and register them with their systemd units in
-`applications` in [deployment.tf](deployment.tf), then review and apply.
-The user provider deploys over SSH to `homelab`'s `~/.config` and strips
-the `.tftpl` suffix. Changes to the
-[shared container defaults](configs/containers/systemd/container.d/10-restart.conf)
-activate every application with containers. Check application readiness after applying.
-
-The separate `quadlet_deployment.falco` in [fcos.tf](fcos.tf) uses the system
-provider. Its SELinux domain `spc_t` permits BPF access. Falco looks up
-rootless Podman metadata through the restricted socket proxy. If Falco
-cannot start, check `socket-proxy.service` under `homelab` first.
-
-Falcosidekick UI, the Traefik dashboard and Grafana Alloy require both
-`oauth2_proxy_access` and `homelab_admins` in Pocket ID. If an old session
-lacks group claims, visit `/oauth2/start` on the affected host and grant the
-Groups scope. Gatus can only read Traefik's version and Alloy's health there.
-
-Point `falco.<domain>` at Traefik to search seven days of events in Falcosidekick UI.
-For older events, query `{source_name="falco"}` in VictoriaLogs. Both stores
-can contain command arguments and file paths. Treat their contents as sensitive.
-
-Falco sends events directly to Falcosidekick on host loopback. Alloy scrapes
-Falco on port 8765 through `host.containers.internal`. Keep this port closed
-to inbound traffic in the FCOS firewall. To check the agent on FCOS, run
-
-```sh
-curl -fsS http://127.0.0.1:8765/healthz
-curl -fsS http://127.0.0.1:8765/metrics
-```
-
-## Secrets and updates
-
-To redeploy a rotated Podman, Gatus or ACME secret, bump its `revision` in
-`secret_config.podman`, `secret_config.gatus` or
-`secret_config.proxmox_acme_cloudflare_token` and apply. List shared Podman
-secrets in every consumer's `secrets` field.
-
-For authenticated ATCR image pulls, store a Podman `auth.json` containing
-only the `atcr.io` entry in Bitwarden and set `secret_config.podman.atcr-registry-auth`.
-Generate the JSON with `podman login --authfile /path/to/private/auth.json atcr.io` using
-an ATCR device credential or an ATProto app password.
-
-[Renovate](renovate.json) proposes image and provider updates.
+[Quadlet provider]: https://github.com/savely-krasovsky/terraform-provider-quadlet
+[Actual Budget]: configs/containers/systemd/actual-budget.container.tftpl
+[agentgateway]: configs/agentgateway/
+[Blog]: configs/sws/blog.toml.tftpl
+[CrowdSec]: configs/containers/systemd/crowdsec/
+[DavMail]: configs/containers/systemd/davmail/
+[Element Admin]: configs/containers/systemd/element-admin.container.tftpl
+[Element Call]: configs/containers/systemd/element-call.container.tftpl
+[Element Web]: configs/containers/systemd/element-web.container.tftpl
+[Falco]: configs/containers/systemd/falco.container
+[Falcosidekick]: configs/containers/systemd/falcosidekick/
+[Forward Info Bot]: configs/containers/systemd/forward-info-bot.container.tftpl
+[Gatus]: ch-vps01/gatus/config.yml.tftpl
+[Glance]: configs/glance/
+[GoatCounter]: configs/containers/systemd/goatcounter/
+[Gopeed]: configs/containers/systemd/gopeed.container.tftpl
+[Grafana]: configs/containers/systemd/grafana.container.tftpl
+[Grafana Alloy]: configs/alloy/
+[Immich]: configs/containers/systemd/immich/
+[IPFS mirror]: configs/containers/systemd/ipfs/
+[Karakeep]: configs/containers/systemd/karakeep/
+[Masked Email Bot]: configs/containers/systemd/masked-email-bot.container.tftpl
+[MatrixRTC]: configs/containers/systemd/matrix-rtc/
+[MCP Telegram]: configs/containers/systemd/mcp-telegram/
+[Miniflux]: configs/containers/systemd/miniflux/
+[nftables]: butane/nftables.nft.tftpl
+[Nogon]: configs/containers/systemd/nogon/
+[OAuth2 Proxy]: configs/containers/systemd/oauth2-proxy/
+[Open WebUI]: configs/containers/systemd/open-webui/
+[OpenCloud]: configs/containers/systemd/opencloud/
+[Opengist]: configs/containers/systemd/opengist.container.tftpl
+[Outline]: configs/containers/systemd/outline/
+[Plex]: configs/containers/systemd/plex.container.tftpl
+[Pocket ID]: configs/containers/systemd/pocket-id.container.tftpl
+[Podman Exporter]: configs/containers/systemd/prometheus-podman-exporter.container.tftpl
+[Prusa Exporter]: configs/containers/systemd/prusa-exporter.container.tftpl
+[qBittorrent]: configs/containers/systemd/qbittorrent.container.tftpl
+[Remark42]: configs/containers/systemd/remark42.container.tftpl
+[Remnawave]: configs/containers/systemd/remnawave/
+[RMQTT]: configs/containers/systemd/rmqtt.container.tftpl
+[SilverBullet]: configs/containers/systemd/silverbullet.container.tftpl
+[socket proxy]: configs/containers/systemd/socket-proxy.container
+[SOCKS5 proxy]: configs/containers/systemd/socks5.container.tftpl
+[Stash]: configs/containers/systemd/stash.container.tftpl
+[Static Web Server]: configs/containers/systemd/static-web-server.container.tftpl
+[step-ca]: configs/containers/systemd/step-ca.container.tftpl
+[Synapse and MAS]: configs/containers/systemd/matrix/
+[Tangled Knot]: configs/containers/systemd/tangled.container.tftpl
+[Telegraf]: configs/telegraf/
+[Traefik]: configs/traefik/
+[Tranquil PDS]: configs/containers/systemd/tranquil-pds/
+[VictoriaMetrics, VictoriaLogs and VictoriaTraces]: configs/containers/systemd/victoria/

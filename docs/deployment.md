@@ -34,8 +34,8 @@ and provider updates.
 
 ## Secret rotation
 
-Update the value in Bitwarden, bump its `revision` in `secret_config.podman`,
-`secret_config.gatus` or `secret_config.proxmox_acme_cloudflare_token` and apply.
+Update the value in Bitwarden, bump its `revision` in `secret_config.podman`
+or `secret_config.gatus` and apply.
 For Gatus, [upload the rendered configuration](gatus.md) separately.
 
 ## VM replacement

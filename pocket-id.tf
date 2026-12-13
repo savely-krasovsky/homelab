@@ -227,8 +227,8 @@ resource "pocketid_client" "outline" {
 
 resource "pocketid_client" "proxmox" {
   name                      = "Proxmox"
-  launch_url                = "https://pve.lan.${var.site_config.base_domain}:8006"
-  callback_urls             = ["https://pve.lan.${var.site_config.base_domain}:8006"]
+  launch_url                = "https://${local.pve_host}:8006"
+  callback_urls             = ["https://${local.pve_host}:8006"]
   requires_reauthentication = true
   allowed_user_groups       = local.admin_groups
   logo_url                  = "${local.selfhst_icons}/proxmox.svg"

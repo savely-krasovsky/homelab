@@ -16,7 +16,6 @@ network_config = {
   dns_ip           = "192.0.2.1"
   pve_ip           = "192.0.2.10"
   fcos_ip          = "192.0.2.20"
-  pbs_ip           = "192.0.2.40" # PBS VM managed outside this configuration.
   mqtt_client_ips  = ["192.0.2.100", "192.0.2.101"]
   fcos_mac_address = "02:00:00:00:00:10"
   subnet_prefix    = 24
@@ -25,7 +24,7 @@ network_config = {
 }
 
 proxmox_config = {
-  endpoint  = "https://pve.lan.example.com:8006"
+  endpoint  = "https://pve.home.arpa:8006"
   node_name = "pve"
 }
 
@@ -98,10 +97,6 @@ secret_config = {
   }
   proxmox_password = {
     id = "replace-with-proxmox-password-bitwarden-secret-id"
-  }
-  proxmox_acme_cloudflare_token = {
-    id       = "replace-with-proxmox-acme-bitwarden-secret-id"
-    revision = 1
   }
   podman = {
     "actual-openid-client-secret" = { id = "replace-with-actual-openid-client-secret-bitwarden-secret-id" }

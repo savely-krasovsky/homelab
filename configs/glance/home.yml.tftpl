@@ -64,17 +64,6 @@
           sock-path: /run/socket-proxy/podman.sock
           hide-by-default: true
 
-        - type: monitor
-          cache: 1m
-          title: Proxmox (LAN)
-          sites:
-            - title: Proxmox VE
-              url: https://pve.lan.${base_domain}:8006/
-              icon: di:proxmox-light
-            - title: Proxmox Backup Server
-              url: https://pbs.lan.${base_domain}:8007/
-              icon: di:proxmox-light
-
         - type: bookmarks
           groups:
             - title: General

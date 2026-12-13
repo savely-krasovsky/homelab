@@ -36,7 +36,7 @@ trap 'exit 130' INT
 echo "Backing up $snapshot to $store"
 PBS_PASSWORD_FILE="/etc/pve/priv/storage/pbs-$store.pw" \
     proxmox-backup-client backup "$${archives[@]}" \
-        --repository "pve@pbs!pve@pbs.lan.krasovs.ky:$store" \
+        --repository "pve@pbs!pve@${pbs_host}:$store" \
         --keyfile "/etc/pve/priv/storage/pbs-$store.enc" \
         --crypt-mode encrypt \
         --backup-type host --backup-id homelab-files \

@@ -1,35 +1,18 @@
-ephemeral "bitwarden_secret" "acme_cf_token" {
-  id = var.secret_config.proxmox_acme_cloudflare_token.id
+locals {
+  pve_host = "pve.home.arpa"
+  pbs_host = "pbs.home.arpa"
 }
 
-resource "proxmox_acme_account" "homelab" {
-  name      = "homelab"
+resource "proxmox_acme_account" "step_ca" {
+  name      = "homelab-ca"
   contact   = var.site_config.email
-  directory = "https://acme-v02.api.letsencrypt.org/directory"
-  tos       = "https://letsencrypt.org/documents/LE-SA-v1.8-July-06-2026.pdf"
-}
-
-resource "proxmox_acme_dns_plugin" "cloudflare" {
-  # api must be cf; cloudflare is rejected
-  plugin = "cloudflare"
-  api    = "cf"
-
-  data_wo = {
-    CF_Token = ephemeral.bitwarden_secret.acme_cf_token.value
-  }
-  data_wo_version = var.secret_config.proxmox_acme_cloudflare_token.revision
+  directory = "https://ca.${var.site_config.base_domain}/acme/homelab/directory"
 }
 
 resource "proxmox_acme_certificate" "pve" {
-  account   = proxmox_acme_account.homelab.name
+  account   = proxmox_acme_account.step_ca.name
   node_name = var.proxmox_config.node_name
   force     = true
 
-  # Use pve.lan for direct access. The pve name is also a shared DNS target.
-  domains = [
-    for name in ["pve", "pve.lan"] : {
-      domain = "${name}.${var.site_config.base_domain}"
-      plugin = proxmox_acme_dns_plugin.cloudflare.plugin
-    }
-  ]
+  domains = [{ domain = local.pve_host }]
 }

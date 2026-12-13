@@ -15,7 +15,8 @@ resource "proxmox_virtual_environment_file" "file_backup" {
 
   source_raw {
     data = templatefile("${path.module}/pve/file-backup.sh.tftpl", {
-      store = each.key
+      store    = each.key
+      pbs_host = local.pbs_host
     })
     file_name = "file-backup-${each.key}.sh"
   }

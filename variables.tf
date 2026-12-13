@@ -22,7 +22,6 @@ variable "network_config" {
     gateway_ip       = string
     dns_ip           = string
     pve_ip           = string
-    pbs_ip           = string
     fcos_ip          = string
     mqtt_client_ips  = optional(list(string), [])
     fcos_mac_address = string
@@ -151,10 +150,6 @@ variable "secret_config" {
     proxmox_password = object({
       id = string
     })
-    proxmox_acme_cloudflare_token = object({
-      id       = string
-      revision = optional(number, 1)
-    })
     podman = map(object({
       id       = string
       revision = optional(number, 1)
@@ -171,11 +166,10 @@ variable "secret_config" {
         var.secret_config.grafana_service_account_token.id,
         var.secret_config.pocket_id_api_token.id,
         var.secret_config.proxmox_password.id,
-        var.secret_config.proxmox_acme_cloudflare_token.id,
       ],
       [for secret in values(var.secret_config.podman) : secret.id],
       [for secret in values(var.secret_config.gatus) : secret.id],
-    ))) == length(var.secret_config.podman) + length(var.secret_config.gatus) + 4
+    ))) == length(var.secret_config.podman) + length(var.secret_config.gatus) + 3
     error_message = "Every Bitwarden secret reference must use a distinct ID."
   }
 }

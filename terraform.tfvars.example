@@ -17,6 +17,7 @@ network_config = {
   pve_ip           = "192.0.2.10"
   fcos_ip          = "192.0.2.20"
   pbs_ip           = "192.0.2.40" # PBS VM managed outside this configuration.
+  mqtt_client_ips  = ["192.0.2.100", "192.0.2.101"]
   fcos_mac_address = "02:00:00:00:00:10"
   subnet_prefix    = 24
   bridge           = "vmbr0"
@@ -43,8 +44,8 @@ fcos_config = {
     ]
     blog = "ecdsa-sha2-nistp384 replace-with-blog-actions-public-key"
     system = [
-      # Use the client address as seen by sshd, including any source NAT.
-      "restrict,from=\"192.0.2.1\" ecdsa-sha2-nistp384 replace-with-system-deployment-public-key",
+      # Use the client addresses as seen by sshd.
+      "restrict,from=\"192.0.2.3,192.0.2.4\" ecdsa-sha2-nistp384 replace-with-system-deployment-public-key",
     ]
   }
 

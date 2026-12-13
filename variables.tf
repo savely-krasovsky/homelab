@@ -24,6 +24,7 @@ variable "network_config" {
     pve_ip           = string
     pbs_ip           = string
     fcos_ip          = string
+    mqtt_client_ips  = optional(list(string), [])
     fcos_mac_address = string
     subnet_prefix    = number
     bridge           = optional(string, "vmbr0")
@@ -32,13 +33,13 @@ variable "network_config" {
 
   validation {
     condition = alltrue([
-      for ip in [
+      for ip in concat([
         var.network_config.fcos_ip,
         var.network_config.gateway_ip,
         var.network_config.dns_ip,
-      ] : can(cidrnetmask("${ip}/32"))
+      ], var.network_config.mqtt_client_ips) : can(cidrnetmask("${ip}/32"))
     ])
-    error_message = "Fedora CoreOS requires IPv4 addresses for fcos_ip, gateway_ip, and dns_ip at boot."
+    error_message = "fcos_ip, gateway_ip, dns_ip and any entries in mqtt_client_ips must be IPv4 addresses."
   }
 }
 

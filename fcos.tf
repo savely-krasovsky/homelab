@@ -6,7 +6,7 @@ locals {
   })
 
   firewall_config = templatefile("${path.module}/butane/nftables.nft.tftpl", {
-    gateway_ip = var.network_config.gateway_ip
+    mqtt_client_ips = var.network_config.mqtt_client_ips
   })
 
   butane_config = {

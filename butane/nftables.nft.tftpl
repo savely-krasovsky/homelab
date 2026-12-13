@@ -57,9 +57,11 @@ table inet filter {
 
 		# allow socks5
 		tcp dport 1080 accept
+%{~ if length(mqtt_client_ips) > 0 }
 
 		# allow plugs to access mqtt broker
-		ip saddr ${gateway_ip} tcp dport 1883 accept
+		ip saddr { ${join(", ", mqtt_client_ips)} } tcp dport 1883 accept
+%{~ endif }
 	}
 
 	chain forward {

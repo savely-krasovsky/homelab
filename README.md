@@ -10,6 +10,7 @@ OpenTofu configuration for a Fedora CoreOS VM on Proxmox VE and its rootless Pod
 - **Per-application [Quadlet deployments][Quadlet provider]** with explicit systemd units and secret dependencies
 - **Podman secrets outside OpenTofu state** via ephemeral Bitwarden reads and write-only arguments
 - **Passkey-based SSO** through Pocket ID, directly over OIDC or via OAuth2 Proxy
+- **YubiKey-backed PKI** with step-ca and internal ACME for Proxmox VE, MikroTik, Prusa Connect Local and IoT
 - **Restricted Podman API access** through a [socket proxy] with an allowlist of read-only endpoints
 - **CrowdSec AppSec** filtering on Traefik HTTPS routes and **eBPF runtime monitoring** with Falco
 - **Intel Arc Pro B50 passthrough** for video transcoding, photo analysis and local text embeddings

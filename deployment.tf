@@ -65,6 +65,7 @@ locals {
     falcosidekick = {
       paths   = ["containers/systemd/falcosidekick"]
       restart = ["falcosidekick-pod.service"]
+      secrets = ["falco-telegram-token"]
     }
 
     forward-info-bot = {

@@ -64,10 +64,14 @@ deployment_config = {
   system_ssh_private_key_path = "~/.ssh/quadlet_system"
 }
 
+falco_config = {
+  telegram_chat_id = "replace-with-falco-telegram-chat-id"
+}
+
 gatus_config = {
   interval         = "1m"
   output_directory = ".build/gatus"
-  telegram_chat_id = "replace-with-telegram-chat-id"
+  telegram_chat_id = "replace-with-gatus-telegram-chat-id"
 }
 
 secret_config = {
@@ -98,6 +102,7 @@ secret_config = {
     "coturn-turn-shared-secret" = { id = "replace-with-coturn-turn-shared-secret-bitwarden-secret-id" }
     "crowdsec-auth-oidc-client-secret" = { id = "replace-with-crowdsec-auth-oidc-client-secret-bitwarden-secret-id" }
     "crowdsec-lapi-password" = { id = "replace-with-crowdsec-lapi-password-bitwarden-secret-id" }
+    "falco-telegram-token" = { id = "replace-with-falco-telegram-token-bitwarden-secret-id" }
     "forward-info-bot-telegram-token" = { id = "replace-with-forward-info-bot-telegram-token-bitwarden-secret-id" }
     "glance-github-token" = { id = "replace-with-glance-github-token-bitwarden-secret-id" }
     "goatcounter-postgres-password" = { id = "replace-with-goatcounter-postgres-password-bitwarden-secret-id" }

@@ -10,6 +10,9 @@ User=1000:1000
 Pod=falcosidekick.pod
 
 Environment=WEBUI_URL=http://127.0.0.1:2802
+Environment=TELEGRAM_CHATID=${falco_telegram_chat_id}
+Environment=TELEGRAM_MINIMUMPRIORITY=warning
+Secret=falco-telegram-token,type=env,target=TELEGRAM_TOKEN
 
 [Service]
 TimeoutStartSec=900

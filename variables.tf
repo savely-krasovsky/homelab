@@ -108,6 +108,13 @@ variable "deployment_config" {
   })
 }
 
+variable "falco_config" {
+  description = "Telegram destination for Falcosidekick notifications."
+  type = object({
+    telegram_chat_id = string
+  })
+}
+
 variable "gatus_config" {
   description = "External Gatus checks and the local render directory."
   type = object({

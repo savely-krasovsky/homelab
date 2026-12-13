@@ -1,5 +1,7 @@
 locals {
-  template_config = merge(var.site_config, var.network_config, local.oidc_config)
+  template_config = merge(var.site_config, var.network_config, local.oidc_config, {
+    falco_telegram_chat_id = var.falco_config.telegram_chat_id
+  })
 
   firewall_config = templatefile("${path.module}/butane/nftables.nft.tftpl", {
     gateway_ip = var.network_config.gateway_ip

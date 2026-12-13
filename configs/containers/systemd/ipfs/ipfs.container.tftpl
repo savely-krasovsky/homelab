@@ -9,7 +9,8 @@ User=1000:1000
 
 Environment=IPFS_PROFILE=server
 
-Secret=ipfs-blog-ipns-private-key,target=/run/secrets/blog-ipns-key.pem,uid=1000,gid=1000,mode=0400
+# Podman 6.2.0 with crun 1.31 cannot create mount points in read-only /run/secrets.
+Secret=ipfs-blog-ipns-private-key,target=/run/blog-ipns-key.pem,uid=1000,gid=1000,mode=0400
 
 # The dedicated host forwards peer WebSocket connections to Kubo.
 Label="traefik.enable=true"

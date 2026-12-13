@@ -22,7 +22,7 @@ locals {
     }
 
     blog = {
-      paths   = ["containers/systemd/blog.container", "sws/blog.toml"]
+      paths   = ["containers/systemd/blog.container", "sws/blog.toml", "blog"]
       restart = ["blog.service"]
     }
 

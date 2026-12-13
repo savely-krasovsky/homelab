@@ -11,6 +11,7 @@ locals {
     hostname : var.fcos_config.hostname,
     ssh_keys : var.fcos_config.ssh_authorized_keys.admin,
     homelab_ssh_keys : var.fcos_config.ssh_authorized_keys.applications,
+    blog_ssh_key : var.fcos_config.ssh_authorized_keys.blog,
     system_ssh_keys : var.fcos_config.ssh_authorized_keys.system,
     root_ca : var.fcos_config.root_ca,
     fcos_mac_address : var.network_config.fcos_mac_address,

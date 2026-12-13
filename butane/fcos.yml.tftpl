@@ -32,6 +32,9 @@ passwd:
 %{ for _, ssh_key in homelab_ssh_keys ~}
         - ${ssh_key}
 %{ endfor ~}
+%{ if blog_ssh_key != null ~}
+        - ${jsonencode("restrict,command=\"/usr/bin/sh /var/home/homelab/.config/blog/deploy.sh\" ${blog_ssh_key}")}
+%{ endif ~}
 
 storage:
   directories:

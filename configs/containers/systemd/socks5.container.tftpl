@@ -8,7 +8,8 @@ ContainerName=socks5
 # Restrict forwarded traffic at the gateway to the client's public IP.
 PublishPort=${fcos_ip}:1080:1080/tcp
 Volume=%E/socks5/3proxy.cfg:/etc/3proxy/3proxy.cfg:ro,Z
-Secret=socks5-users,target=/run/secrets/socks5-users,uid=1000,gid=1000,mode=0400
+# Podman 6.2.0 with crun 1.31 cannot create mount points in read-only /run/secrets.
+Secret=socks5-users,target=/run/socks5-users,uid=1000,gid=1000,mode=0400
 
 User=1000:1000
 UserNS=keep-id:uid=1000,gid=1000

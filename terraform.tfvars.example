@@ -35,14 +35,16 @@ fcos_config = {
 
   ssh_authorized_keys = {
     admin = [
-      "ssh-ed25519 replace-with-admin-public-key",
+      "sk-ssh-ed25519@openssh.com replace-with-admin-hardware-public-key",
+      "sk-ssh-ed25519@openssh.com replace-with-backup-hardware-public-key",
     ]
     applications = [
-      "ssh-ed25519 replace-with-application-deployment-public-key",
+      "ecdsa-sha2-nistp384 replace-with-application-deployment-public-key",
     ]
+    blog = "ecdsa-sha2-nistp384 replace-with-blog-actions-public-key"
     system = [
       # Use the client address as seen by sshd, including any source NAT.
-      "restrict,from=\"192.0.2.1\" ssh-ed25519 replace-with-system-deployment-public-key",
+      "restrict,from=\"192.0.2.1\" ecdsa-sha2-nistp384 replace-with-system-deployment-public-key",
     ]
   }
 
@@ -59,9 +61,9 @@ fcos_config = {
 }
 
 deployment_config = {
-  ssh_private_key_path        = "/home/user/.ssh/homelab-deployment"
+  ssh_private_key_path        = "~/.ssh/quadlet_homelab_p384"
   system_ssh_host             = "fcos.lan"
-  system_ssh_private_key_path = "~/.ssh/quadlet_system"
+  system_ssh_private_key_path = "~/.ssh/quadlet_system_p384"
 }
 
 falco_config = {

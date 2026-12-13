@@ -65,6 +65,7 @@ variable "fcos_config" {
     ssh_authorized_keys = object({
       admin        = set(string)
       applications = set(string)
+      blog         = optional(string)
       system       = set(string)
     })
 

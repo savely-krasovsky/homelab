@@ -2,6 +2,12 @@ core:
   api:
     allowed_origins:
       - https://prusa.${base_domain}
+  trusted_proxies:
+    - 10.89.0.0/24
+  log:
+    format: json
+  dashboards:
+    enabled: false
   frontend:
     printer_address: https://prusa.home.arpa
     printer_custom_ca: true
@@ -40,3 +46,5 @@ resources:
       type: core/sqlite
       config:
         path: /config/config.d/history.db
+        retention:
+          raw: 720h

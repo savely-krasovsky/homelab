@@ -43,6 +43,7 @@ Volume=/var/mnt/docker/app_data/prusa-connect/files:/files:Z
 Volume=prusa-connect-tmp:/tmp:U
 
 Network=systemd-reverse-proxy
+PublishPort=9443:9443/tcp
 
 HealthCmd=["/prusa_connect", "core", "healthcheck"]
 HealthInterval=10s

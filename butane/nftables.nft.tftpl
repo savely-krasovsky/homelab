@@ -55,6 +55,9 @@ table inet filter {
 		# allow Prusa printers to report metrics
 		udp dport 8514 accept
 
+		# allow Buddy3D cameras on the LAN
+		ip saddr 192.168.0.0/16 tcp dport 9443 accept
+
 		# allow socks5
 		tcp dport 1080 accept
 %{~ if length(mqtt_client_ips) > 0 }

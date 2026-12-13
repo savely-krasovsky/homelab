@@ -45,12 +45,14 @@ Volume=%t/socket-proxy:/run/socket-proxy:ro,z
 
 Network=systemd-reverse-proxy
 Network=systemd-falcosidekick
+NetworkAlias=ca.${base_domain}
 NetworkAlias=cloud.${base_domain}
 NetworkAlias=collabora.${base_domain}
 NetworkAlias=id.${base_domain}
 NetworkAlias=matrix.${base_domain}
 NetworkAlias=matrix-account.${base_domain}
 NetworkAlias=matrix-rtc.${base_domain}
+NetworkAlias=static.${base_domain}
 NetworkAlias=wopiserver.${base_domain}
 DNS=1.1.1.1
 DNS=1.0.0.1

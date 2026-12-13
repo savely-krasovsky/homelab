@@ -1,0 +1,28 @@
+{
+  "root": "/home/step/config/root_ca.crt",
+  "crt": "/home/step/config/intermediate_ca.crt",
+  "key": "yubikey:slot-id=83",
+  "kms": {
+    "type": "yubikey",
+    "uri": "yubikey:serial=${step_ca.serial}?pin-source=/run/step-ca-pin"
+  },
+  "address": ":9000",
+  "insecureAddress": ":9001",
+  "dnsNames": ["ca.${base_domain}"],
+  "logger": {"format": "json"},
+  "db": {
+    "type": "badgerv2",
+    "dataSource": "/home/step/db"
+  },
+  "crl": {
+    "enabled": true,
+    "generateOnRevoke": true,
+    "idpURL": "http://ca.${base_domain}/1.0/crl"
+  },
+  "authority": {
+    "enableAdmin": true,
+    "claims": {"maxTLSCertDuration": "8760h"}
+  },
+  "tls": {"minVersion": 1.3},
+  "commonName": "Step Online CA"
+}

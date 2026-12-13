@@ -1,6 +1,8 @@
 locals {
   template_config = merge(var.site_config, var.network_config, local.oidc_config, {
     falco_telegram_chat_id = var.falco_config.telegram_chat_id
+    step_ca                = var.step_ca_config
+    root_ca                = var.fcos_config.root_ca
   })
 
   firewall_config = templatefile("${path.module}/butane/nftables.nft.tftpl", {
@@ -143,6 +145,11 @@ resource "proxmox_virtual_environment_vm" "fcos" {
     id     = "0000:03:00.1"
     pcie   = true
     rombar = true
+  }
+
+  # YubiKey for Smallstep CA
+  usb {
+    host = "1050:0407"
   }
 
   agent {

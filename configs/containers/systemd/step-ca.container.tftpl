@@ -7,11 +7,21 @@ Wants=traefik.service pocket-id.service
 After=traefik.service pocket-id.service
 
 [Container]
-Image=docker.io/smallstep/step-ca:0.30.2
+Image=docker.io/smallstep/step-ca:0.30.2-hsm
 ContainerName=step-ca
+Entrypoint=/bin/bash
+Exec=/home/step/config/start.sh
 
 User=1000:1000
 UserNS=keep-id:uid=1000,gid=1000
+ReadOnly=true
+NoNewPrivileges=true
+DropCapability=all
+AddCapability=NET_BIND_SERVICE
+
+AddDevice=/dev/step-ca-yubikey
+SecurityLabelLevel=s0:c437,c953
+Secret=step-ca-yubikey-pin,target=/run/step-ca-pin,uid=1000,gid=1000,mode=0400
 
 Label="glance.name=Step CA"
 Label="glance.icon=di:step-ca"
@@ -28,18 +38,15 @@ Label="traefik.http.routers.step-ca-insecure.entrypoints=web"
 Label="traefik.http.routers.step-ca-insecure.priority=20"
 Label="traefik.http.services.step-ca-insecure.loadbalancer.server.port=9001"
 
-Environment=DOCKER_STEPCA_INIT_NAME=Homelab
-Environment=DOCKER_STEPCA_INIT_DNS_NAMES=ca.${base_domain}
-Environment=DOCKER_STEPCA_INIT_REMOTE_MANAGEMENT=true
-
-Volume=/var/mnt/docker/app_data/smallstep:/home/step:Z
+Volume=%E/step-ca:/home/step/config:ro,Z
+Volume=/var/mnt/docker/app_data/smallstep/db:/home/step/db:Z
 
 Network=systemd-reverse-proxy
 
 [Service]
 ExecStartPre=/usr/bin/mountpoint -q /var/mnt/docker
-ExecStartPre=/usr/bin/test -d /var/mnt/docker/app_data
-ExecStartPre=/usr/bin/mkdir -p -m 0755 -- /var/mnt/docker/app_data/smallstep
+ExecStartPre=/usr/bin/test -f /var/mnt/docker/app_data/smallstep/db/MANIFEST
+ExecStartPre=/usr/bin/test -c /dev/step-ca-yubikey
 TimeoutStartSec=900
 Restart=always
 

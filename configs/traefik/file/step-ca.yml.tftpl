@@ -1,0 +1,8 @@
+http:
+  routers:
+    step-ca-crl:
+      rule: Host(`ca.${base_domain}`) && Path(`/1.0/crl`)
+      service: step-ca-insecure@docker
+      entryPoints:
+        - podmanWeb
+      priority: 20

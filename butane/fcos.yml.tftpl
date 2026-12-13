@@ -204,6 +204,13 @@ storage:
         inline: |
           ${indent(10, root_ca)}
 
+    # Match the SELinux level of the rootless step-ca container.
+    - path: /etc/udev/rules.d/99-step-ca-yubikey.rules
+      mode: 0644
+      contents:
+        inline: |
+          SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="1050", ATTR{idProduct}=="0407", ATTR{bcdDevice}=="0511", GROUP="homelab", MODE="0660", SYMLINK+="step-ca-yubikey", SECLABEL{selinux}="system_u:object_r:container_file_t:s0:c437,c953"
+
     # Enable zram swap
     - path: /etc/systemd/zram-generator.conf
       contents:

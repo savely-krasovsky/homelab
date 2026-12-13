@@ -66,6 +66,11 @@ deployment_config = {
   system_ssh_private_key_path = "~/.ssh/quadlet_system_p384"
 }
 
+step_ca_config = {
+  serial          = "12345678"
+  intermediate_ca = "replace-with-PEM-encoded-intermediate-CA"
+}
+
 falco_config = {
   telegram_chat_id = "replace-with-falco-telegram-chat-id"
 }
@@ -172,6 +177,7 @@ secret_config = {
     "remnawave-postgres-password" = { id = "replace-with-remnawave-postgres-password-bitwarden-secret-id" }
     "remnawave-xhttp-path" = { id = "replace-with-remnawave-xhttp-path-bitwarden-secret-id" }
     "socks5-users" = { id = "replace-with-socks5-users-bitwarden-secret-id" }
+    "step-ca-yubikey-pin" = { id = "replace-with-step-ca-yubikey-pin-bitwarden-secret-id" }
     "synapse-form-secret" = { id = "replace-with-synapse-form-secret-bitwarden-secret-id" }
     "synapse-macaroon-secret-key" = { id = "replace-with-synapse-macaroon-secret-key-bitwarden-secret-id" }
     "synapse-postgres-password" = { id = "replace-with-synapse-postgres-password-bitwarden-secret-id" }

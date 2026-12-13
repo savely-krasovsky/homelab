@@ -327,13 +327,14 @@ locals {
     }
 
     static-web-server = {
-      paths   = ["containers/systemd/static-web-server.container"]
+      paths   = ["containers/systemd/static-web-server.container", "sws/static.toml"]
       restart = ["static-web-server.service"]
     }
 
     step-ca = {
-      paths   = ["containers/systemd/step-ca.container"]
+      paths   = ["containers/systemd/step-ca.container", "step-ca"]
       restart = ["step-ca.service"]
+      secrets = ["step-ca-yubikey-pin"]
     }
 
     tangled = {

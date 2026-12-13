@@ -10,9 +10,10 @@ ContainerName=static-web-server
 
 User=1000:1000
 
-Environment=SERVER_PORT=8080
+Environment=SERVER_CONFIG_FILE=/etc/sws.toml
 
 Volume=/var/mnt/media/downloads/static:/public:ro
+Volume=%E/sws/static.toml:/etc/sws.toml:ro,Z
 
 Network=systemd-reverse-proxy
 

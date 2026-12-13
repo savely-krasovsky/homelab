@@ -109,6 +109,19 @@ variable "deployment_config" {
   })
 }
 
+variable "step_ca_config" {
+  description = "YubiKey serial and PEM certificate of the active PIV slot 83 issuer."
+  type = object({
+    serial          = string
+    intermediate_ca = string
+  })
+
+  validation {
+    condition     = can(regex("^[0-9]+$", var.step_ca_config.serial))
+    error_message = "Use the decimal serial number of the CA YubiKey."
+  }
+}
+
 variable "falco_config" {
   description = "Telegram destination for Falcosidekick notifications."
   type = object({

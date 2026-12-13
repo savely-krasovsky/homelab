@@ -6,6 +6,8 @@ http:
       entryPoints:
         - web
         - websecure
+        - podmanWeb
+        - podmanWebsecure
       priority: 20
     immich-static-web-server:
       rule: Host(`immich.${base_domain}`) && PathPrefix(`/pmtiles/`) && Query(`map_key`, `{{ env "IMMICH_MAP_KEY" }}`)

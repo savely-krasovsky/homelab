@@ -4,7 +4,7 @@ terraform {
   required_providers {
     proxmox = {
       source  = "bpg/proxmox"
-      version = "0.125.2"
+      version = "0.126.0"
     }
     bitwarden = {
       source  = "maxlaverse/bitwarden"
@@ -16,7 +16,7 @@ terraform {
     }
     grafana = {
       source  = "grafana/grafana"
-      version = "5.2.0"
+      version = "5.3.0"
     }
     http = {
       source  = "hashicorp/http"

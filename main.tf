@@ -24,7 +24,7 @@ terraform {
     }
     pocketid = {
       source  = "pocket-id/pocketid"
-      version = "3.0.0"
+      version = "3.1.0"
     }
     quadlet = {
       source  = "savely-krasovsky/quadlet"

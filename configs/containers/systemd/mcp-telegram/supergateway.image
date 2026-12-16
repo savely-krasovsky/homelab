@@ -1,5 +1,5 @@
 [Image]
-Image=ghcr.io/supercorp-ai/supergateway:4.4.0
+Image=ghcr.io/supercorp-ai/supergateway:4.5.0
 Policy=missing
 
 [Service]

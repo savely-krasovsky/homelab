@@ -7,7 +7,7 @@ Wants=traefik.service pocket-id.service
 After=traefik.service pocket-id.service
 
 [Container]
-Image=docker.io/smallstep/step-ca:0.30.2-hsm
+Image=docker.io/smallstep/step-ca:0.31.0-hsm
 ContainerName=step-ca
 Entrypoint=/bin/bash
 Exec=/home/step/config/start.sh

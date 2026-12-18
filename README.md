@@ -125,7 +125,7 @@ from snapshots of the `personal` and `observability` datasets.
 [socket proxy]: configs/containers/systemd/socket-proxy.container
 [SOCKS5 proxy]: configs/containers/systemd/socks5.container.tftpl
 [Stash]: configs/containers/systemd/stash.container.tftpl
-[Static Web Server]: configs/containers/systemd/static-web-server.container.tftpl
+[Static Web Server]: configs/containers/systemd/blog.container.tftpl
 [step-ca]: configs/containers/systemd/step-ca.container.tftpl
 [Synapse and MAS]: configs/containers/systemd/matrix/
 [Tangled Knot]: configs/containers/systemd/tangled.container.tftpl

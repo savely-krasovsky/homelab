@@ -1,7 +1,7 @@
 [Unit]
 Requires=reverse-proxy-network.service
 After=reverse-proxy-network.service
-Description=Blog Quadlet
+Description=Blog, public assets and Immich map tiles
 
 [Container]
 Image=docker.io/joseluisq/static-web-server:2
@@ -19,6 +19,7 @@ Label="traefik.http.routers.blog.rule=Host(`${base_domain}`)"
 Label="traefik.http.services.blog.loadbalancer.server.port=8080"
 
 Volume=/var/mnt/docker/blog:/blog:ro
+Volume=/var/mnt/media/downloads/static/pmtiles:/maps/pmtiles:ro
 Volume=%E/sws/blog.toml:/etc/sws.toml:ro,Z
 
 Network=systemd-reverse-proxy
@@ -29,6 +30,8 @@ DropCapability=all
 
 [Service]
 ExecStartPre=/usr/bin/mountpoint -q /var/mnt/docker
+ExecStartPre=/usr/bin/mountpoint -q /var/mnt/media
+ExecStartPre=/usr/bin/python3 %E/sws/immich/publish.py /var/mnt/media/downloads/static/pmtiles
 TimeoutStartSec=900
 Restart=always
 

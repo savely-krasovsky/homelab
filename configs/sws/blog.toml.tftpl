@@ -8,6 +8,24 @@ compression-static = true
 directory-listing = false
 redirect-trailing-slash = true
 
+# Traefik checks the map key. Keep tiles outside the public Hugo and IPFS tree.
+[[advanced.virtual-hosts]]
+host = "immich.${base_domain}"
+root = "/maps"
+
+# Hugo publishes the contents of static/ at the site root.
+[[advanced.rewrites]]
+source = "/static/{*}"
+destination = "/$1"
+
+[[advanced.headers]]
+source = "**/homelab-*.crt"
+headers = { Content-Type = "application/pkix-cert" }
+
+[[advanced.headers]]
+source = "**/homelab-root-ca.mobileconfig"
+headers = { Content-Type = "application/x-apple-aspen-config" }
+
 [[advanced.headers]]
 source = "/.well-known/webfinger"
 headers = { Content-Type = "application/jrd+json; charset=utf-8", Access-Control-Allow-Origin = "*" }

@@ -1,7 +1,0 @@
-[general]
-port = 8080
-root = "/public"
-
-[[advanced.headers]]
-source = "/homelab-root-ca.mobileconfig"
-headers = { Content-Type = "application/x-apple-aspen-config" }

@@ -22,8 +22,9 @@ locals {
     }
 
     blog = {
-      paths   = ["containers/systemd/blog.container", "sws/blog.toml", "blog"]
+      paths   = ["containers/systemd/blog.container", "sws/blog.toml", "sws/immich", "blog"]
       restart = ["blog.service"]
+      secrets = ["immich-map-key"]
     }
 
     crowdsec = {
@@ -334,11 +335,6 @@ locals {
     stash = {
       paths   = ["containers/systemd/stash.container"]
       restart = ["stash.service"]
-    }
-
-    static-web-server = {
-      paths   = ["containers/systemd/static-web-server.container", "sws/static.toml"]
-      restart = ["static-web-server.service"]
     }
 
     step-ca = {

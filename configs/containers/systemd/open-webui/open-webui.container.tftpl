@@ -8,6 +8,7 @@ ContainerName=open-webui
 # Open WebUI requires root inside the container.
 
 Environment=WEBUI_URL=https://ai.${base_domain}
+Environment=EXTERNAL_PWA_MANIFEST_URL=https://${base_domain}/static/open-webui-manifest.json
 Environment=DEFAULT_LOCALE=ru
 Environment=CORS_ALLOW_ORIGIN=https://ai.${base_domain}
 Environment=WEBUI_SESSION_COOKIE_SECURE=True
@@ -47,6 +48,7 @@ Label="traefik.http.services.open-webui.loadbalancer.server.port=8080"
 
 AddDevice=/dev/dri/renderD128
 Volume=/var/mnt/docker/app_data/open-webui:/app/backend/data:Z
+Volume=/var/mnt/docker/blog/open-webui-apple-touch-icon.png:/app/build/static/apple-touch-icon.png:ro
 
 Pod=open-webui.pod
 

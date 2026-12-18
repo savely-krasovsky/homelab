@@ -1,19 +1,11 @@
 http:
   routers:
-    static-web-server:
+    # AIA clients need the CA files over HTTP without a redirect to HTTPS.
+    static:
       rule: Host(`static.${base_domain}`) && !PathPrefix(`/pmtiles/`)
-      service: static-web-server
-      entryPoints:
-        - web
-        - websecure
-        - podmanWeb
-        - podmanWebsecure
+      service: blog@docker
+      entryPoints: [web, websecure, podmanWeb, podmanWebsecure]
       priority: 20
-    immich-static-web-server:
+    immich-maps:
       rule: Host(`immich.${base_domain}`) && PathPrefix(`/pmtiles/`) && Query(`map_key`, `{{ env "IMMICH_MAP_KEY" }}`)
-      service: static-web-server
-  services:
-    static-web-server:
-      loadBalancer:
-        servers:
-          - url: http://static-web-server:8080
+      service: blog@docker

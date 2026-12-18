@@ -212,7 +212,6 @@ locals {
       paths   = ["containers/systemd/open-webui"]
       restart = ["open-webui-pod.service"]
       secrets = [
-        "open-webui-google-drive-api-key",
         "open-webui-oauth-client-secret",
         "open-webui-pocket-id-client-secret",
         "open-webui-secret-key",

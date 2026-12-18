@@ -22,9 +22,10 @@ Label="alloy.metrics.port=6060"
 
 Volume=/var/mnt/docker/app_data/crowdsec/data:/var/lib/crowdsec/data:Z
 Volume=/var/mnt/docker/app_data/crowdsec/config:/etc/crowdsec:Z
-# Override only acquisition; keep the existing identity, credentials and hub config.
+# Keep the existing identity, credentials and Hub rules.
 Volume=%E/crowdsec/acquis.yaml:/etc/crowdsec/acquis.yaml:ro,Z
 Volume=%E/crowdsec/appsec.yaml:/etc/crowdsec/acquis.d/appsec.yaml:ro,Z
+Volume=%E/crowdsec/argument-limit.yaml:/etc/crowdsec/appsec-configs/argument-limit.yaml:ro,Z
 Volume=/var/mnt/docker/app_data/crowdsec/staging:/staging:Z
 Volume=/var/mnt/docker/app_data/traefik/logs:/var/log/traefik:ro,z
 

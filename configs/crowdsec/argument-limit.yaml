@@ -1,0 +1,5 @@
+name: custom/argument-limit
+# Matrix federation transactions can exceed the default 1000 JSON arguments.
+on_load:
+  - apply:
+      - SetArgumentsLimit(5000)

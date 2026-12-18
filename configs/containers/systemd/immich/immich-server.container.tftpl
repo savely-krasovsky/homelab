@@ -4,7 +4,7 @@ Wants=immich-valkey.service immich-postgres.service
 After=immich-valkey.service immich-postgres.service
 
 [Container]
-Image=ghcr.io/immich-app/immich-server:v3.4.3
+Image=ghcr.io/immich-app/immich-server:v4.0.0
 ContainerName=immich-server
 
 User=1000:1000
@@ -38,6 +38,7 @@ Label="alloy.metrics.enable=true"
 Label="alloy.metrics.port=8081"
 
 Volume=/var/mnt/personal/immich:/usr/src/app/upload
+Volume=/var/mnt/docker/app_data/immich/cache:/cache:Z
 
 AddDevice=/dev/dri
 
@@ -45,6 +46,8 @@ Pod=immich.pod
 
 [Service]
 ExecStartPre=/usr/bin/mountpoint -q /var/mnt/docker
+ExecStartPre=/usr/bin/test -d /var/mnt/docker/app_data
+ExecStartPre=/usr/bin/mkdir -p -m 0755 -- /var/mnt/docker/app_data/immich/cache
 TimeoutStartSec=900
 Restart=always
 MemoryHigh=5G

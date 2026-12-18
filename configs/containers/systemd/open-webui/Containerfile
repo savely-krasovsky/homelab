@@ -1,5 +1,5 @@
 # Reuse the Intel OpenCL driver already deployed on the same Debian release.
-FROM ghcr.io/immich-app/immich-machine-learning:v3.4.3-openvino AS intel
+FROM ghcr.io/immich-app/immich-machine-learning:v4.0.0-openvino AS intel
 RUN mkdir /opencl && dpkg-query -L intel-igc-core-2 intel-igc-opencl-2 intel-opencl-icd libigdgmm12 \
     | grep -E '(intel\.icd|\.so(\..*)?)$' | xargs cp -a --parents -t /opencl
 

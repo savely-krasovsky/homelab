@@ -1,7 +1,7 @@
 source: appsec
 listen_addr: 0.0.0.0:7422
 appsec_configs:
-  - crowdsecurity/virtual-patching
+  - crowdsecurity/appsec-default
   - custom/argument-limit
 labels:
   type: appsec

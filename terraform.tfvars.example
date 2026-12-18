@@ -62,7 +62,7 @@ fcos_config = {
 
 deployment_config = {
   ssh_private_key_path        = "~/.ssh/quadlet_homelab_p384"
-  system_ssh_host             = "fcos.lan"
+  system_ssh_host             = "fcos.home.arpa"
   system_ssh_private_key_path = "~/.ssh/quadlet_system_p384"
 }
 

@@ -1,0 +1,6 @@
+[Build]
+ImageTag=localhost/open-webui-arc:local
+SetWorkingDirectory=unit
+
+[Service]
+TimeoutStartSec=900

@@ -2,7 +2,7 @@
 Description=Open WebUI Quadlet
 
 [Container]
-Image=ghcr.io/open-webui/open-webui:v0.14.2
+Image=open-webui-arc.build
 ContainerName=open-webui
 
 # Open WebUI requires root inside the container.
@@ -13,6 +13,9 @@ Environment=CORS_ALLOW_ORIGIN=https://ai.${base_domain}
 Environment=WEBUI_SESSION_COOKIE_SECURE=True
 Environment=ENABLE_ADMIN_CHAT_ACCESS=False
 Environment=ENABLE_ADMIN_EXPORT=False
+
+Environment=PDF_EXTRACT_IMAGES=True
+Environment=NEO_CACHE_DIR=/app/backend/data/cache/neo
 
 Environment=ENABLE_LOGIN_FORM=False
 Environment=ENABLE_PASSWORD_AUTH=False
@@ -42,6 +45,7 @@ Label="traefik.enable=true"
 Label="traefik.http.routers.open-webui.rule=Host(`ai.${base_domain}`)"
 Label="traefik.http.services.open-webui.loadbalancer.server.port=8080"
 
+AddDevice=/dev/dri/renderD128
 Volume=/var/mnt/docker/app_data/open-webui:/app/backend/data:Z
 
 Pod=open-webui.pod
@@ -49,7 +53,7 @@ Pod=open-webui.pod
 [Service]
 ExecStartPre=/usr/bin/mountpoint -q /var/mnt/docker
 ExecStartPre=/usr/bin/test -d /var/mnt/docker/app_data
-ExecStartPre=/usr/bin/mkdir -p -m 0755 -- /var/mnt/docker/app_data/open-webui
+ExecStartPre=/usr/bin/mkdir -p -m 0755 -- /var/mnt/docker/app_data/open-webui/cache/neo
 TimeoutStartSec=900
 Restart=always
 MemoryHigh=3G

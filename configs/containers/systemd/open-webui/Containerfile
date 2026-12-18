@@ -1,0 +1,20 @@
+# Reuse the Intel OpenCL driver already deployed on the same Debian release.
+FROM ghcr.io/immich-app/immich-machine-learning:v3.4.3-openvino AS intel
+RUN mkdir /opencl && dpkg-query -L intel-igc-core-2 intel-igc-opencl-2 intel-opencl-icd libigdgmm12 \
+    | grep -E '(intel\.icd|\.so(\..*)?)$' | xargs cp -a --parents -t /opencl
+
+FROM ghcr.io/open-webui/open-webui:v0.14.2
+COPY --from=intel /opencl/ /
+RUN ldconfig && pip install --no-cache-dir openvino==2026.5.1
+
+# RapidOCR 3.10 selects its backend via YAML and hardcodes CPU in its OpenVINO session.
+RUN ocr=$(python -c 'import pathlib, rapidocr; print(pathlib.Path(rapidocr.__file__).parent)') && \
+    backend="$ocr/inference_engine/openvino/main.py" && \
+    grep -Fq 'core.compile_model(model=self.model, device_name="CPU")' "$backend" && \
+    sed -i 's/engine_type: "onnxruntime"/engine_type: "openvino"/' "$ocr/config.yaml" && \
+    sed -i 's|device_name="CPU"|device_name="GPU", config={"CACHE_DIR": "/app/backend/data/cache/openvino"}|' "$backend"
+
+# Keep the verified model in a cached build layer so service restarts work offline.
+RUN curl -fsSL --retry 3 https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.10.0/onnx/PP-OCRv5/rec/eslav_PP-OCRv5_rec_mobile.onnx -o /opt/eslav.onnx && \
+    echo '08705d6721849b1347d26187f15a5e362c431963a2a62bfff4feac578c489aab  /opt/eslav.onnx' | sha256sum -c -
+ENV RAPIDOCR_PARAMS='{"Rec.model_path":"/opt/eslav.onnx"}'

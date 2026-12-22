@@ -31,6 +31,7 @@ provider "registry.opentofu.org/bpg/proxmox" {
     "zh:92ec75da8dc4e6f487af406ab2bbbaa8647ca0bcf5de590af2283d4a4f0c45ec",
     "zh:a3d5a50a114b397d70514d2614402b12e243f043be5e0838a9060af5fa608046",
     "zh:b6b0660b30e5a7ae6330e6438b542ad522d6347fe0a972309e69e0c26da7a89a",
+    "zh:f26e0763dbe6a6b2195c94b44696f2110f7f55433dc142839be16b9697fa5597",
   ]
 }
 

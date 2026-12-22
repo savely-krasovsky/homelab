@@ -6,6 +6,7 @@ Description=Open WebUI Pod
 [Pod]
 PodName=open-webui
 Network=systemd-reverse-proxy
+Network=open-terminal.network
 
 [Install]
 WantedBy=default.target

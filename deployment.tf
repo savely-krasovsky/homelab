@@ -211,8 +211,9 @@ locals {
 
     open-webui = {
       paths   = ["containers/systemd/open-webui"]
-      restart = ["open-webui-pod.service"]
+      restart = ["open-terminal.service", "open-webui-pod.service"]
       secrets = [
+        "open-terminal-api-key",
         "open-webui-oauth-client-secret",
         "open-webui-pocket-id-client-secret",
         "open-webui-secret-key",
@@ -262,6 +263,11 @@ locals {
       paths   = ["containers/systemd/pocket-id.container"]
       restart = ["pocket-id.service"]
       secrets = ["pocket-id-encryption-key", "pocket-id-maxmind-license-key", "vmauth-pocket-id-audit-token"]
+    }
+
+    podman = {
+      paths   = ["containers/containers.conf.d/10-healthcheck-events.conf"]
+      restart = []
     }
 
     prometheus-podman-exporter = {

@@ -5,7 +5,7 @@
   "sources": {
     "vector": {
       "type": "vector",
-      "url": "pmtiles://https://immich.${base_domain}/pmtiles/20250602.pmtiles?map_key=__IMMICH_MAP_KEY__"
+      "url": "pmtiles://https://immich.${base_domain}/pmtiles/20261218.pmtiles?map_key=__IMMICH_MAP_KEY__"
     }
   },
   "layers": [
@@ -87,11 +87,11 @@
         "forest",
         "golf_course",
         "wood",
-        "nature_reserve",
-        "forest",
         "scrub",
         "grassland",
         "grass",
+        "glacier",
+        "sand",
         "military",
         "naval_base",
         "airfield"
@@ -133,19 +133,12 @@
           ],
           "#192a24",
           [
-            "in",
+            "==",
             [
               "get",
               "kind"
             ],
-            [
-              "literal",
-              [
-                "wood",
-                "nature_reserve",
-                "forest"
-              ]
-            ]
+            "wood"
           ],
           "#202121",
           [
@@ -165,31 +158,21 @@
           ],
           "#222323",
           [
-            "in",
+            "==",
             [
               "get",
               "kind"
             ],
-            [
-              "literal",
-              [
-                "glacier"
-              ]
-            ]
+            "glacier"
           ],
           "#1c1c1c",
           [
-            "in",
+            "==",
             [
               "get",
               "kind"
             ],
-            [
-              "literal",
-              [
-                "sand"
-              ]
-            ]
+            "sand"
           ],
           "#212123",
           [
@@ -639,7 +622,7 @@
       "filter": [
         "all",
         [
-          "!has",
+          "has",
           "is_tunnel"
         ],
         [
@@ -698,7 +681,7 @@
       "filter": [
         "all",
         [
-          "!has",
+          "has",
           "is_tunnel"
         ],
         [
@@ -973,7 +956,15 @@
       ],
       "paint": {
         "fill-color": "#111111",
-        "fill-opacity": 0.5
+        "fill-opacity": [
+          "step",
+          [
+            "zoom"
+          ],
+          0.5,
+          15,
+          0
+        ]
       }
     },
     {
@@ -1320,10 +1311,6 @@
       ],
       "paint": {
         "line-color": "#333333",
-        "line-dasharray": [
-          3,
-          1
-        ],
         "line-width": [
           "interpolate",
           [
@@ -1334,9 +1321,9 @@
             "zoom"
           ],
           14,
-          0,
+          0.5,
           20,
-          7
+          12
         ]
       }
     },
@@ -1738,7 +1725,8 @@
           [
             "literal",
             [
-              2
+              2,
+              0
             ]
           ],
           4,
@@ -1773,7 +1761,8 @@
           [
             "literal",
             [
-              2
+              2,
+              0
             ]
           ],
           4,
@@ -2239,6 +2228,104 @@
           5,
           18,
           15
+        ]
+      }
+    },
+    {
+      "id": "buildings_3d",
+      "type": "fill-extrusion",
+      "source": "vector",
+      "source-layer": "buildings",
+      "minzoom": 14,
+      "filter": [
+        "in",
+        "kind",
+        "building",
+        "building_part"
+      ],
+      "paint": {
+        "fill-extrusion-color": "#050505",
+        "fill-extrusion-opacity": [
+          "step",
+          [
+            "zoom"
+          ],
+          0,
+          15,
+          1
+        ],
+        "fill-extrusion-height": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          15,
+          0,
+          16,
+          [
+            "coalesce",
+            [
+              "get",
+              "height"
+            ],
+            [
+              "+",
+              [
+                "coalesce",
+                [
+                  "get",
+                  "min_height"
+                ],
+                0
+              ],
+              5
+            ]
+          ]
+        ],
+        "fill-extrusion-base": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          15,
+          0,
+          16,
+          [
+            "min",
+            [
+              "coalesce",
+              [
+                "get",
+                "min_height"
+              ],
+              0
+            ],
+            [
+              "coalesce",
+              [
+                "get",
+                "height"
+              ],
+              [
+                "+",
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "min_height"
+                  ],
+                  0
+                ],
+                5
+              ]
+            ]
+          ]
         ]
       }
     },
@@ -3164,6 +3251,27 @@
         "text-color": "#717784",
         "text-halo-color": "#02050F",
         "text-halo-width": 1
+      }
+    },
+    {
+      "id": "roads_oneway",
+      "type": "symbol",
+      "source": "vector",
+      "source-layer": "roads",
+      "minzoom": 16,
+      "filter": [
+        "==",
+        [
+          "get",
+          "oneway"
+        ],
+        "yes"
+      ],
+      "layout": {
+        "symbol-placement": "line",
+        "icon-image": "arrow",
+        "icon-rotate": 90,
+        "symbol-spacing": 100
       }
     },
     {
@@ -6781,6 +6889,106 @@
       }
     },
     {
+      "id": "roads_shields",
+      "type": "symbol",
+      "source": "vector",
+      "source-layer": "roads",
+      "filter": [
+        "all",
+        [
+          "in",
+          [
+            "get",
+            "kind"
+          ],
+          [
+            "literal",
+            [
+              "highway",
+              "major_road"
+            ]
+          ]
+        ],
+        [
+          "has",
+          "shield_text"
+        ],
+        [
+          "<=",
+          [
+            "length",
+            [
+              "get",
+              "shield_text"
+            ]
+          ],
+          5
+        ]
+      ],
+      "layout": {
+        "icon-image": [
+          "match",
+          [
+            "get",
+            "network"
+          ],
+          "US:I",
+          [
+            "concat",
+            "US:I-",
+            [
+              "length",
+              [
+                "get",
+                "shield_text"
+              ]
+            ],
+            "char"
+          ],
+          "NL:S-road",
+          [
+            "concat",
+            "NL:S-road-",
+            [
+              "length",
+              [
+                "get",
+                "shield_text"
+              ]
+            ],
+            "char"
+          ],
+          [
+            "concat",
+            "generic_shield-",
+            [
+              "length",
+              [
+                "get",
+                "shield_text"
+              ]
+            ],
+            "char"
+          ]
+        ],
+        "text-field": [
+          "get",
+          "shield_text"
+        ],
+        "text-font": [
+          "Noto Sans Medium"
+        ],
+        "text-size": 8,
+        "icon-size": 0.8,
+        "symbol-placement": "line",
+        "icon-rotation-alignment": "viewport",
+        "text-rotation-alignment": "viewport"
+      },
+      "paint": {
+        "text-color": "#666666"
+      }
+    },
+    {
       "id": "roads_labels_major",
       "type": "symbol",
       "source": "vector",
@@ -7713,7 +7921,24 @@
               "school",
               "animal",
               "toilets",
-              "drinking_water"
+              "drinking_water",
+              "post_office",
+              "building",
+              "townhall",
+              "restaurant",
+              "fast_food",
+              "cafe",
+              "bar",
+              "supermarket",
+              "convenience",
+              "books",
+              "beauty",
+              "electronics",
+              "clothes",
+              "attraction",
+              "museum",
+              "theatre",
+              "artwork"
             ]
           ]
         ],
@@ -7741,6 +7966,8 @@
           ],
           "station",
           "train_station",
+          "townhall",
+          "building",
           [
             "get",
             "kind"
@@ -8699,11 +8926,67 @@
                 "school",
                 "animal",
                 "toilets",
-                "drinking_water"
+                "drinking_water",
+                "post_office",
+                "building",
+                "townhall"
               ]
             ]
           ],
           "#93939F",
+          [
+            "in",
+            [
+              "get",
+              "kind"
+            ],
+            [
+              "literal",
+              [
+                "supermarket",
+                "convenience",
+                "books",
+                "beauty",
+                "electronics",
+                "clothes"
+              ]
+            ]
+          ],
+          "#4299BB",
+          [
+            "in",
+            [
+              "get",
+              "kind"
+            ],
+            [
+              "literal",
+              [
+                "restaurant",
+                "fast_food",
+                "cafe",
+                "bar"
+              ]
+            ]
+          ],
+          "#F19B6E",
+          [
+            "in",
+            [
+              "get",
+              "kind"
+            ],
+            [
+              "literal",
+              [
+                "attraction",
+                "museum",
+                "theatre",
+                "artwork"
+              ]
+            ]
+          ],
+          "#EF56BA",
           "#141414"
         ],
         "text-halo-color": "#141414",
@@ -8716,14 +8999,26 @@
       "source": "vector",
       "source-layer": "places",
       "filter": [
-        "==",
+        "in",
         "kind",
-        "neighbourhood"
+        "neighbourhood",
+        "macrohood"
       ],
       "layout": {
         "symbol-sort-key": [
-          "get",
-          "min_zoom"
+          "case",
+          [
+            "has",
+            "sort_key"
+          ],
+          [
+            "get",
+            "sort_key"
+          ],
+          [
+            "get",
+            "min_zoom"
+          ]
         ],
         "text-field": [
           "case",
@@ -9642,1119 +9937,6 @@
       }
     },
     {
-      "id": "places_locality",
-      "type": "symbol",
-      "source": "vector",
-      "source-layer": "places",
-      "filter": [
-        "==",
-        "kind",
-        "locality"
-      ],
-      "layout": {
-        "icon-image": [
-          "step",
-          [
-            "zoom"
-          ],
-          "townspot",
-          8,
-          ""
-        ],
-        "icon-size": 0.7,
-        "text-field": [
-          "case",
-          [
-            "all",
-            [
-              "any",
-              [
-                "has",
-                "name"
-              ],
-              [
-                "has",
-                "pgf:name"
-              ]
-            ],
-            [
-              "!",
-              [
-                "any",
-                [
-                  "has",
-                  "name2"
-                ],
-                [
-                  "has",
-                  "pgf:name2"
-                ]
-              ]
-            ],
-            [
-              "!",
-              [
-                "any",
-                [
-                  "has",
-                  "name3"
-                ],
-                [
-                  "has",
-                  "pgf:name3"
-                ]
-              ]
-            ]
-          ],
-          [
-            "case",
-            [
-              "has",
-              "script"
-            ],
-            [
-              "case",
-              [
-                "any",
-                [
-                  "is-supported-script",
-                  [
-                    "get",
-                    "name"
-                  ]
-                ],
-                [
-                  "has",
-                  "pgf:name"
-                ]
-              ],
-              [
-                "format",
-                [
-                  "coalesce",
-                  [
-                    "get",
-                    "name:en"
-                  ],
-                  [
-                    "get",
-                    "name:en"
-                  ]
-                ],
-                {},
-                "\n",
-                {},
-                [
-                  "case",
-                  [
-                    "all",
-                    [
-                      "!",
-                      [
-                        "has",
-                        "name:en"
-                      ]
-                    ],
-                    [
-                      "has",
-                      "name:en"
-                    ],
-                    [
-                      "!",
-                      [
-                        "has",
-                        "script"
-                      ]
-                    ]
-                  ],
-                  "",
-                  [
-                    "coalesce",
-                    [
-                      "get",
-                      "pgf:name"
-                    ],
-                    [
-                      "get",
-                      "name"
-                    ]
-                  ]
-                ],
-                {
-                  "text-font": [
-                    "case",
-                    [
-                      "==",
-                      [
-                        "get",
-                        "script"
-                      ],
-                      "Devanagari"
-                    ],
-                    [
-                      "literal",
-                      [
-                        "Noto Sans Devanagari Regular v1"
-                      ]
-                    ],
-                    [
-                      "literal",
-                      [
-                        "Noto Sans Regular"
-                      ]
-                    ]
-                  ]
-                }
-              ],
-              [
-                "get",
-                "name:en"
-              ]
-            ],
-            [
-              "format",
-              [
-                "coalesce",
-                [
-                  "get",
-                  "name:en"
-                ],
-                [
-                  "get",
-                  "pgf:name"
-                ],
-                [
-                  "get",
-                  "name"
-                ]
-              ],
-              {}
-            ]
-          ],
-          [
-            "all",
-            [
-              "any",
-              [
-                "has",
-                "name"
-              ],
-              [
-                "has",
-                "pgf:name"
-              ]
-            ],
-            [
-              "any",
-              [
-                "has",
-                "name2"
-              ],
-              [
-                "has",
-                "pgf:name2"
-              ]
-            ],
-            [
-              "!",
-              [
-                "any",
-                [
-                  "has",
-                  "name3"
-                ],
-                [
-                  "has",
-                  "pgf:name3"
-                ]
-              ]
-            ]
-          ],
-          [
-            "case",
-            [
-              "all",
-              [
-                "has",
-                "script"
-              ],
-              [
-                "has",
-                "script2"
-              ]
-            ],
-            [
-              "format",
-              [
-                "get",
-                "name:en"
-              ],
-              {},
-              "\n",
-              {},
-              [
-                "coalesce",
-                [
-                  "get",
-                  "pgf:name"
-                ],
-                [
-                  "get",
-                  "name"
-                ]
-              ],
-              {
-                "text-font": [
-                  "case",
-                  [
-                    "==",
-                    [
-                      "get",
-                      "script"
-                    ],
-                    "Devanagari"
-                  ],
-                  [
-                    "literal",
-                    [
-                      "Noto Sans Devanagari Regular v1"
-                    ]
-                  ],
-                  [
-                    "literal",
-                    [
-                      "Noto Sans Regular"
-                    ]
-                  ]
-                ]
-              },
-              "\n",
-              {},
-              [
-                "coalesce",
-                [
-                  "get",
-                  "pgf:name2"
-                ],
-                [
-                  "get",
-                  "name2"
-                ]
-              ],
-              {
-                "text-font": [
-                  "case",
-                  [
-                    "==",
-                    [
-                      "get",
-                      "script2"
-                    ],
-                    "Devanagari"
-                  ],
-                  [
-                    "literal",
-                    [
-                      "Noto Sans Devanagari Regular v1"
-                    ]
-                  ],
-                  [
-                    "literal",
-                    [
-                      "Noto Sans Regular"
-                    ]
-                  ]
-                ]
-              }
-            ],
-            [
-              "case",
-              [
-                "has",
-                "script2"
-              ],
-              [
-                "format",
-                [
-                  "coalesce",
-                  [
-                    "get",
-                    "name:en"
-                  ],
-                  [
-                    "get",
-                    "pgf:name"
-                  ],
-                  [
-                    "get",
-                    "name"
-                  ]
-                ],
-                {},
-                "\n",
-                {},
-                [
-                  "coalesce",
-                  [
-                    "get",
-                    "pgf:name2"
-                  ],
-                  [
-                    "get",
-                    "name2"
-                  ]
-                ],
-                {
-                  "text-font": [
-                    "case",
-                    [
-                      "==",
-                      [
-                        "get",
-                        "script2"
-                      ],
-                      "Devanagari"
-                    ],
-                    [
-                      "literal",
-                      [
-                        "Noto Sans Devanagari Regular v1"
-                      ]
-                    ],
-                    [
-                      "literal",
-                      [
-                        "Noto Sans Regular"
-                      ]
-                    ]
-                  ]
-                }
-              ],
-              [
-                "format",
-                [
-                  "coalesce",
-                  [
-                    "get",
-                    "name:en"
-                  ],
-                  [
-                    "get",
-                    "pgf:name2"
-                  ],
-                  [
-                    "get",
-                    "name2"
-                  ]
-                ],
-                {},
-                "\n",
-                {},
-                [
-                  "coalesce",
-                  [
-                    "get",
-                    "pgf:name"
-                  ],
-                  [
-                    "get",
-                    "name"
-                  ]
-                ],
-                {
-                  "text-font": [
-                    "case",
-                    [
-                      "==",
-                      [
-                        "get",
-                        "script"
-                      ],
-                      "Devanagari"
-                    ],
-                    [
-                      "literal",
-                      [
-                        "Noto Sans Devanagari Regular v1"
-                      ]
-                    ],
-                    [
-                      "literal",
-                      [
-                        "Noto Sans Regular"
-                      ]
-                    ]
-                  ]
-                }
-              ]
-            ]
-          ],
-          [
-            "case",
-            [
-              "all",
-              [
-                "has",
-                "script"
-              ],
-              [
-                "has",
-                "script2"
-              ],
-              [
-                "has",
-                "script3"
-              ]
-            ],
-            [
-              "format",
-              [
-                "get",
-                "name:en"
-              ],
-              {},
-              "\n",
-              {},
-              [
-                "coalesce",
-                [
-                  "get",
-                  "pgf:name"
-                ],
-                [
-                  "get",
-                  "name"
-                ]
-              ],
-              {
-                "text-font": [
-                  "case",
-                  [
-                    "==",
-                    [
-                      "get",
-                      "script"
-                    ],
-                    "Devanagari"
-                  ],
-                  [
-                    "literal",
-                    [
-                      "Noto Sans Devanagari Regular v1"
-                    ]
-                  ],
-                  [
-                    "literal",
-                    [
-                      "Noto Sans Regular"
-                    ]
-                  ]
-                ]
-              },
-              "\n",
-              {},
-              [
-                "coalesce",
-                [
-                  "get",
-                  "pgf:name2"
-                ],
-                [
-                  "get",
-                  "name2"
-                ]
-              ],
-              {
-                "text-font": [
-                  "case",
-                  [
-                    "==",
-                    [
-                      "get",
-                      "script2"
-                    ],
-                    "Devanagari"
-                  ],
-                  [
-                    "literal",
-                    [
-                      "Noto Sans Devanagari Regular v1"
-                    ]
-                  ],
-                  [
-                    "literal",
-                    [
-                      "Noto Sans Regular"
-                    ]
-                  ]
-                ]
-              },
-              "\n",
-              {},
-              [
-                "coalesce",
-                [
-                  "get",
-                  "pgf:name3"
-                ],
-                [
-                  "get",
-                  "name3"
-                ]
-              ],
-              {
-                "text-font": [
-                  "case",
-                  [
-                    "==",
-                    [
-                      "get",
-                      "script3"
-                    ],
-                    "Devanagari"
-                  ],
-                  [
-                    "literal",
-                    [
-                      "Noto Sans Devanagari Regular v1"
-                    ]
-                  ],
-                  [
-                    "literal",
-                    [
-                      "Noto Sans Regular"
-                    ]
-                  ]
-                ]
-              }
-            ],
-            [
-              "case",
-              [
-                "!",
-                [
-                  "has",
-                  "script"
-                ]
-              ],
-              [
-                "format",
-                [
-                  "coalesce",
-                  [
-                    "get",
-                    "name:en"
-                  ],
-                  [
-                    "get",
-                    "pgf:name"
-                  ],
-                  [
-                    "get",
-                    "name"
-                  ]
-                ],
-                {},
-                "\n",
-                {},
-                [
-                  "coalesce",
-                  [
-                    "get",
-                    "pgf:name2"
-                  ],
-                  [
-                    "get",
-                    "name2"
-                  ]
-                ],
-                {
-                  "text-font": [
-                    "case",
-                    [
-                      "==",
-                      [
-                        "get",
-                        "script2"
-                      ],
-                      "Devanagari"
-                    ],
-                    [
-                      "literal",
-                      [
-                        "Noto Sans Devanagari Regular v1"
-                      ]
-                    ],
-                    [
-                      "literal",
-                      [
-                        "Noto Sans Regular"
-                      ]
-                    ]
-                  ]
-                },
-                "\n",
-                {},
-                [
-                  "coalesce",
-                  [
-                    "get",
-                    "pgf:name3"
-                  ],
-                  [
-                    "get",
-                    "name3"
-                  ]
-                ],
-                {
-                  "text-font": [
-                    "case",
-                    [
-                      "==",
-                      [
-                        "get",
-                        "script3"
-                      ],
-                      "Devanagari"
-                    ],
-                    [
-                      "literal",
-                      [
-                        "Noto Sans Devanagari Regular v1"
-                      ]
-                    ],
-                    [
-                      "literal",
-                      [
-                        "Noto Sans Regular"
-                      ]
-                    ]
-                  ]
-                }
-              ],
-              [
-                "!",
-                [
-                  "has",
-                  "script2"
-                ]
-              ],
-              [
-                "format",
-                [
-                  "coalesce",
-                  [
-                    "get",
-                    "name:en"
-                  ],
-                  [
-                    "get",
-                    "pgf:name2"
-                  ],
-                  [
-                    "get",
-                    "name2"
-                  ]
-                ],
-                {},
-                "\n",
-                {},
-                [
-                  "coalesce",
-                  [
-                    "get",
-                    "pgf:name"
-                  ],
-                  [
-                    "get",
-                    "name"
-                  ]
-                ],
-                {
-                  "text-font": [
-                    "case",
-                    [
-                      "==",
-                      [
-                        "get",
-                        "script"
-                      ],
-                      "Devanagari"
-                    ],
-                    [
-                      "literal",
-                      [
-                        "Noto Sans Devanagari Regular v1"
-                      ]
-                    ],
-                    [
-                      "literal",
-                      [
-                        "Noto Sans Regular"
-                      ]
-                    ]
-                  ]
-                },
-                "\n",
-                {},
-                [
-                  "coalesce",
-                  [
-                    "get",
-                    "pgf:name3"
-                  ],
-                  [
-                    "get",
-                    "name3"
-                  ]
-                ],
-                {
-                  "text-font": [
-                    "case",
-                    [
-                      "==",
-                      [
-                        "get",
-                        "script3"
-                      ],
-                      "Devanagari"
-                    ],
-                    [
-                      "literal",
-                      [
-                        "Noto Sans Devanagari Regular v1"
-                      ]
-                    ],
-                    [
-                      "literal",
-                      [
-                        "Noto Sans Regular"
-                      ]
-                    ]
-                  ]
-                }
-              ],
-              [
-                "format",
-                [
-                  "coalesce",
-                  [
-                    "get",
-                    "name:en"
-                  ],
-                  [
-                    "get",
-                    "pgf:name3"
-                  ],
-                  [
-                    "get",
-                    "name3"
-                  ]
-                ],
-                {},
-                "\n",
-                {},
-                [
-                  "coalesce",
-                  [
-                    "get",
-                    "pgf:name"
-                  ],
-                  [
-                    "get",
-                    "name"
-                  ]
-                ],
-                {
-                  "text-font": [
-                    "case",
-                    [
-                      "==",
-                      [
-                        "get",
-                        "script"
-                      ],
-                      "Devanagari"
-                    ],
-                    [
-                      "literal",
-                      [
-                        "Noto Sans Devanagari Regular v1"
-                      ]
-                    ],
-                    [
-                      "literal",
-                      [
-                        "Noto Sans Regular"
-                      ]
-                    ]
-                  ]
-                },
-                "\n",
-                {},
-                [
-                  "coalesce",
-                  [
-                    "get",
-                    "pgf:name2"
-                  ],
-                  [
-                    "get",
-                    "name2"
-                  ]
-                ],
-                {
-                  "text-font": [
-                    "case",
-                    [
-                      "==",
-                      [
-                        "get",
-                        "script2"
-                      ],
-                      "Devanagari"
-                    ],
-                    [
-                      "literal",
-                      [
-                        "Noto Sans Devanagari Regular v1"
-                      ]
-                    ],
-                    [
-                      "literal",
-                      [
-                        "Noto Sans Regular"
-                      ]
-                    ]
-                  ]
-                }
-              ]
-            ]
-          ]
-        ],
-        "text-font": [
-          "case",
-          [
-            "<=",
-            [
-              "get",
-              "min_zoom"
-            ],
-            5
-          ],
-          [
-            "literal",
-            [
-              "Noto Sans Medium"
-            ]
-          ],
-          [
-            "literal",
-            [
-              "Noto Sans Regular"
-            ]
-          ]
-        ],
-        "text-padding": [
-          "interpolate",
-          [
-            "linear"
-          ],
-          [
-            "zoom"
-          ],
-          5,
-          3,
-          8,
-          7,
-          12,
-          11
-        ],
-        "text-size": [
-          "interpolate",
-          [
-            "linear"
-          ],
-          [
-            "zoom"
-          ],
-          2,
-          [
-            "case",
-            [
-              "<",
-              [
-                "get",
-                "population_rank"
-              ],
-              13
-            ],
-            8,
-            [
-              ">=",
-              [
-                "get",
-                "population_rank"
-              ],
-              13
-            ],
-            13,
-            0
-          ],
-          4,
-          [
-            "case",
-            [
-              "<",
-              [
-                "get",
-                "population_rank"
-              ],
-              13
-            ],
-            10,
-            [
-              ">=",
-              [
-                "get",
-                "population_rank"
-              ],
-              13
-            ],
-            15,
-            0
-          ],
-          6,
-          [
-            "case",
-            [
-              "<",
-              [
-                "get",
-                "population_rank"
-              ],
-              12
-            ],
-            11,
-            [
-              ">=",
-              [
-                "get",
-                "population_rank"
-              ],
-              12
-            ],
-            17,
-            0
-          ],
-          8,
-          [
-            "case",
-            [
-              "<",
-              [
-                "get",
-                "population_rank"
-              ],
-              11
-            ],
-            11,
-            [
-              ">=",
-              [
-                "get",
-                "population_rank"
-              ],
-              11
-            ],
-            18,
-            0
-          ],
-          10,
-          [
-            "case",
-            [
-              "<",
-              [
-                "get",
-                "population_rank"
-              ],
-              9
-            ],
-            12,
-            [
-              ">=",
-              [
-                "get",
-                "population_rank"
-              ],
-              9
-            ],
-            20,
-            0
-          ],
-          15,
-          [
-            "case",
-            [
-              "<",
-              [
-                "get",
-                "population_rank"
-              ],
-              8
-            ],
-            12,
-            [
-              ">=",
-              [
-                "get",
-                "population_rank"
-              ],
-              8
-            ],
-            22,
-            0
-          ]
-        ],
-        "icon-padding": [
-          "interpolate",
-          [
-            "linear"
-          ],
-          [
-            "zoom"
-          ],
-          0,
-          0,
-          8,
-          4,
-          10,
-          8,
-          12,
-          6,
-          22,
-          2
-        ],
-        "text-justify": "auto",
-        "text-anchor": [
-          "step",
-          [
-            "zoom"
-          ],
-          "left",
-          8,
-          "center"
-        ],
-        "text-radial-offset": 0.4
-      },
-      "paint": {
-        "text-color": "#7a7a7a",
-        "text-halo-color": "#212121",
-        "text-halo-width": 1
-      }
-    },
-    {
       "id": "places_region",
       "type": "symbol",
       "source": "vector",
@@ -10767,7 +9949,7 @@
       "layout": {
         "symbol-sort-key": [
           "get",
-          "min_zoom"
+          "sort_key"
         ],
         "text-field": [
           "step",
@@ -10775,8 +9957,15 @@
             "zoom"
           ],
           [
-            "get",
-            "name:short"
+            "coalesce",
+            [
+              "get",
+              "ref:en"
+            ],
+            [
+              "get",
+              "ref"
+            ]
           ],
           6,
           [
@@ -11677,6 +10866,1159 @@
       }
     },
     {
+      "id": "places_locality",
+      "type": "symbol",
+      "source": "vector",
+      "source-layer": "places",
+      "filter": [
+        "==",
+        "kind",
+        "locality"
+      ],
+      "layout": {
+        "icon-image": [
+          "step",
+          [
+            "zoom"
+          ],
+          [
+            "case",
+            [
+              "==",
+              [
+                "get",
+                "capital"
+              ],
+              "yes"
+            ],
+            "capital",
+            "townspot"
+          ],
+          8,
+          ""
+        ],
+        "icon-size": 0.7,
+        "text-field": [
+          "case",
+          [
+            "all",
+            [
+              "any",
+              [
+                "has",
+                "name"
+              ],
+              [
+                "has",
+                "pgf:name"
+              ]
+            ],
+            [
+              "!",
+              [
+                "any",
+                [
+                  "has",
+                  "name2"
+                ],
+                [
+                  "has",
+                  "pgf:name2"
+                ]
+              ]
+            ],
+            [
+              "!",
+              [
+                "any",
+                [
+                  "has",
+                  "name3"
+                ],
+                [
+                  "has",
+                  "pgf:name3"
+                ]
+              ]
+            ]
+          ],
+          [
+            "case",
+            [
+              "has",
+              "script"
+            ],
+            [
+              "case",
+              [
+                "any",
+                [
+                  "is-supported-script",
+                  [
+                    "get",
+                    "name"
+                  ]
+                ],
+                [
+                  "has",
+                  "pgf:name"
+                ]
+              ],
+              [
+                "format",
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "name:en"
+                  ],
+                  [
+                    "get",
+                    "name:en"
+                  ]
+                ],
+                {},
+                "\n",
+                {},
+                [
+                  "case",
+                  [
+                    "all",
+                    [
+                      "!",
+                      [
+                        "has",
+                        "name:en"
+                      ]
+                    ],
+                    [
+                      "has",
+                      "name:en"
+                    ],
+                    [
+                      "!",
+                      [
+                        "has",
+                        "script"
+                      ]
+                    ]
+                  ],
+                  "",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "pgf:name"
+                    ],
+                    [
+                      "get",
+                      "name"
+                    ]
+                  ]
+                ],
+                {
+                  "text-font": [
+                    "case",
+                    [
+                      "==",
+                      [
+                        "get",
+                        "script"
+                      ],
+                      "Devanagari"
+                    ],
+                    [
+                      "literal",
+                      [
+                        "Noto Sans Devanagari Regular v1"
+                      ]
+                    ],
+                    [
+                      "literal",
+                      [
+                        "Noto Sans Regular"
+                      ]
+                    ]
+                  ]
+                }
+              ],
+              [
+                "get",
+                "name:en"
+              ]
+            ],
+            [
+              "format",
+              [
+                "coalesce",
+                [
+                  "get",
+                  "name:en"
+                ],
+                [
+                  "get",
+                  "pgf:name"
+                ],
+                [
+                  "get",
+                  "name"
+                ]
+              ],
+              {}
+            ]
+          ],
+          [
+            "all",
+            [
+              "any",
+              [
+                "has",
+                "name"
+              ],
+              [
+                "has",
+                "pgf:name"
+              ]
+            ],
+            [
+              "any",
+              [
+                "has",
+                "name2"
+              ],
+              [
+                "has",
+                "pgf:name2"
+              ]
+            ],
+            [
+              "!",
+              [
+                "any",
+                [
+                  "has",
+                  "name3"
+                ],
+                [
+                  "has",
+                  "pgf:name3"
+                ]
+              ]
+            ]
+          ],
+          [
+            "case",
+            [
+              "all",
+              [
+                "has",
+                "script"
+              ],
+              [
+                "has",
+                "script2"
+              ]
+            ],
+            [
+              "format",
+              [
+                "get",
+                "name:en"
+              ],
+              {},
+              "\n",
+              {},
+              [
+                "coalesce",
+                [
+                  "get",
+                  "pgf:name"
+                ],
+                [
+                  "get",
+                  "name"
+                ]
+              ],
+              {
+                "text-font": [
+                  "case",
+                  [
+                    "==",
+                    [
+                      "get",
+                      "script"
+                    ],
+                    "Devanagari"
+                  ],
+                  [
+                    "literal",
+                    [
+                      "Noto Sans Devanagari Regular v1"
+                    ]
+                  ],
+                  [
+                    "literal",
+                    [
+                      "Noto Sans Regular"
+                    ]
+                  ]
+                ]
+              },
+              "\n",
+              {},
+              [
+                "coalesce",
+                [
+                  "get",
+                  "pgf:name2"
+                ],
+                [
+                  "get",
+                  "name2"
+                ]
+              ],
+              {
+                "text-font": [
+                  "case",
+                  [
+                    "==",
+                    [
+                      "get",
+                      "script2"
+                    ],
+                    "Devanagari"
+                  ],
+                  [
+                    "literal",
+                    [
+                      "Noto Sans Devanagari Regular v1"
+                    ]
+                  ],
+                  [
+                    "literal",
+                    [
+                      "Noto Sans Regular"
+                    ]
+                  ]
+                ]
+              }
+            ],
+            [
+              "case",
+              [
+                "has",
+                "script2"
+              ],
+              [
+                "format",
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "name:en"
+                  ],
+                  [
+                    "get",
+                    "pgf:name"
+                  ],
+                  [
+                    "get",
+                    "name"
+                  ]
+                ],
+                {},
+                "\n",
+                {},
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "pgf:name2"
+                  ],
+                  [
+                    "get",
+                    "name2"
+                  ]
+                ],
+                {
+                  "text-font": [
+                    "case",
+                    [
+                      "==",
+                      [
+                        "get",
+                        "script2"
+                      ],
+                      "Devanagari"
+                    ],
+                    [
+                      "literal",
+                      [
+                        "Noto Sans Devanagari Regular v1"
+                      ]
+                    ],
+                    [
+                      "literal",
+                      [
+                        "Noto Sans Regular"
+                      ]
+                    ]
+                  ]
+                }
+              ],
+              [
+                "format",
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "name:en"
+                  ],
+                  [
+                    "get",
+                    "pgf:name2"
+                  ],
+                  [
+                    "get",
+                    "name2"
+                  ]
+                ],
+                {},
+                "\n",
+                {},
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "pgf:name"
+                  ],
+                  [
+                    "get",
+                    "name"
+                  ]
+                ],
+                {
+                  "text-font": [
+                    "case",
+                    [
+                      "==",
+                      [
+                        "get",
+                        "script"
+                      ],
+                      "Devanagari"
+                    ],
+                    [
+                      "literal",
+                      [
+                        "Noto Sans Devanagari Regular v1"
+                      ]
+                    ],
+                    [
+                      "literal",
+                      [
+                        "Noto Sans Regular"
+                      ]
+                    ]
+                  ]
+                }
+              ]
+            ]
+          ],
+          [
+            "case",
+            [
+              "all",
+              [
+                "has",
+                "script"
+              ],
+              [
+                "has",
+                "script2"
+              ],
+              [
+                "has",
+                "script3"
+              ]
+            ],
+            [
+              "format",
+              [
+                "get",
+                "name:en"
+              ],
+              {},
+              "\n",
+              {},
+              [
+                "coalesce",
+                [
+                  "get",
+                  "pgf:name"
+                ],
+                [
+                  "get",
+                  "name"
+                ]
+              ],
+              {
+                "text-font": [
+                  "case",
+                  [
+                    "==",
+                    [
+                      "get",
+                      "script"
+                    ],
+                    "Devanagari"
+                  ],
+                  [
+                    "literal",
+                    [
+                      "Noto Sans Devanagari Regular v1"
+                    ]
+                  ],
+                  [
+                    "literal",
+                    [
+                      "Noto Sans Regular"
+                    ]
+                  ]
+                ]
+              },
+              "\n",
+              {},
+              [
+                "coalesce",
+                [
+                  "get",
+                  "pgf:name2"
+                ],
+                [
+                  "get",
+                  "name2"
+                ]
+              ],
+              {
+                "text-font": [
+                  "case",
+                  [
+                    "==",
+                    [
+                      "get",
+                      "script2"
+                    ],
+                    "Devanagari"
+                  ],
+                  [
+                    "literal",
+                    [
+                      "Noto Sans Devanagari Regular v1"
+                    ]
+                  ],
+                  [
+                    "literal",
+                    [
+                      "Noto Sans Regular"
+                    ]
+                  ]
+                ]
+              },
+              "\n",
+              {},
+              [
+                "coalesce",
+                [
+                  "get",
+                  "pgf:name3"
+                ],
+                [
+                  "get",
+                  "name3"
+                ]
+              ],
+              {
+                "text-font": [
+                  "case",
+                  [
+                    "==",
+                    [
+                      "get",
+                      "script3"
+                    ],
+                    "Devanagari"
+                  ],
+                  [
+                    "literal",
+                    [
+                      "Noto Sans Devanagari Regular v1"
+                    ]
+                  ],
+                  [
+                    "literal",
+                    [
+                      "Noto Sans Regular"
+                    ]
+                  ]
+                ]
+              }
+            ],
+            [
+              "case",
+              [
+                "!",
+                [
+                  "has",
+                  "script"
+                ]
+              ],
+              [
+                "format",
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "name:en"
+                  ],
+                  [
+                    "get",
+                    "pgf:name"
+                  ],
+                  [
+                    "get",
+                    "name"
+                  ]
+                ],
+                {},
+                "\n",
+                {},
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "pgf:name2"
+                  ],
+                  [
+                    "get",
+                    "name2"
+                  ]
+                ],
+                {
+                  "text-font": [
+                    "case",
+                    [
+                      "==",
+                      [
+                        "get",
+                        "script2"
+                      ],
+                      "Devanagari"
+                    ],
+                    [
+                      "literal",
+                      [
+                        "Noto Sans Devanagari Regular v1"
+                      ]
+                    ],
+                    [
+                      "literal",
+                      [
+                        "Noto Sans Regular"
+                      ]
+                    ]
+                  ]
+                },
+                "\n",
+                {},
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "pgf:name3"
+                  ],
+                  [
+                    "get",
+                    "name3"
+                  ]
+                ],
+                {
+                  "text-font": [
+                    "case",
+                    [
+                      "==",
+                      [
+                        "get",
+                        "script3"
+                      ],
+                      "Devanagari"
+                    ],
+                    [
+                      "literal",
+                      [
+                        "Noto Sans Devanagari Regular v1"
+                      ]
+                    ],
+                    [
+                      "literal",
+                      [
+                        "Noto Sans Regular"
+                      ]
+                    ]
+                  ]
+                }
+              ],
+              [
+                "!",
+                [
+                  "has",
+                  "script2"
+                ]
+              ],
+              [
+                "format",
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "name:en"
+                  ],
+                  [
+                    "get",
+                    "pgf:name2"
+                  ],
+                  [
+                    "get",
+                    "name2"
+                  ]
+                ],
+                {},
+                "\n",
+                {},
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "pgf:name"
+                  ],
+                  [
+                    "get",
+                    "name"
+                  ]
+                ],
+                {
+                  "text-font": [
+                    "case",
+                    [
+                      "==",
+                      [
+                        "get",
+                        "script"
+                      ],
+                      "Devanagari"
+                    ],
+                    [
+                      "literal",
+                      [
+                        "Noto Sans Devanagari Regular v1"
+                      ]
+                    ],
+                    [
+                      "literal",
+                      [
+                        "Noto Sans Regular"
+                      ]
+                    ]
+                  ]
+                },
+                "\n",
+                {},
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "pgf:name3"
+                  ],
+                  [
+                    "get",
+                    "name3"
+                  ]
+                ],
+                {
+                  "text-font": [
+                    "case",
+                    [
+                      "==",
+                      [
+                        "get",
+                        "script3"
+                      ],
+                      "Devanagari"
+                    ],
+                    [
+                      "literal",
+                      [
+                        "Noto Sans Devanagari Regular v1"
+                      ]
+                    ],
+                    [
+                      "literal",
+                      [
+                        "Noto Sans Regular"
+                      ]
+                    ]
+                  ]
+                }
+              ],
+              [
+                "format",
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "name:en"
+                  ],
+                  [
+                    "get",
+                    "pgf:name3"
+                  ],
+                  [
+                    "get",
+                    "name3"
+                  ]
+                ],
+                {},
+                "\n",
+                {},
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "pgf:name"
+                  ],
+                  [
+                    "get",
+                    "name"
+                  ]
+                ],
+                {
+                  "text-font": [
+                    "case",
+                    [
+                      "==",
+                      [
+                        "get",
+                        "script"
+                      ],
+                      "Devanagari"
+                    ],
+                    [
+                      "literal",
+                      [
+                        "Noto Sans Devanagari Regular v1"
+                      ]
+                    ],
+                    [
+                      "literal",
+                      [
+                        "Noto Sans Regular"
+                      ]
+                    ]
+                  ]
+                },
+                "\n",
+                {},
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "pgf:name2"
+                  ],
+                  [
+                    "get",
+                    "name2"
+                  ]
+                ],
+                {
+                  "text-font": [
+                    "case",
+                    [
+                      "==",
+                      [
+                        "get",
+                        "script2"
+                      ],
+                      "Devanagari"
+                    ],
+                    [
+                      "literal",
+                      [
+                        "Noto Sans Devanagari Regular v1"
+                      ]
+                    ],
+                    [
+                      "literal",
+                      [
+                        "Noto Sans Regular"
+                      ]
+                    ]
+                  ]
+                }
+              ]
+            ]
+          ]
+        ],
+        "text-font": [
+          "case",
+          [
+            "<=",
+            [
+              "get",
+              "min_zoom"
+            ],
+            5
+          ],
+          [
+            "literal",
+            [
+              "Noto Sans Medium"
+            ]
+          ],
+          [
+            "literal",
+            [
+              "Noto Sans Regular"
+            ]
+          ]
+        ],
+        "symbol-sort-key": [
+          "case",
+          [
+            "has",
+            "sort_key"
+          ],
+          [
+            "get",
+            "sort_key"
+          ],
+          [
+            "get",
+            "min_zoom"
+          ]
+        ],
+        "text-padding": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          5,
+          3,
+          8,
+          7,
+          12,
+          11
+        ],
+        "text-size": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          2,
+          [
+            "case",
+            [
+              "<",
+              [
+                "get",
+                "population_rank"
+              ],
+              13
+            ],
+            8,
+            [
+              ">=",
+              [
+                "get",
+                "population_rank"
+              ],
+              13
+            ],
+            13,
+            0
+          ],
+          4,
+          [
+            "case",
+            [
+              "<",
+              [
+                "get",
+                "population_rank"
+              ],
+              13
+            ],
+            10,
+            [
+              ">=",
+              [
+                "get",
+                "population_rank"
+              ],
+              13
+            ],
+            15,
+            0
+          ],
+          6,
+          [
+            "case",
+            [
+              "<",
+              [
+                "get",
+                "population_rank"
+              ],
+              12
+            ],
+            11,
+            [
+              ">=",
+              [
+                "get",
+                "population_rank"
+              ],
+              12
+            ],
+            17,
+            0
+          ],
+          8,
+          [
+            "case",
+            [
+              "<",
+              [
+                "get",
+                "population_rank"
+              ],
+              11
+            ],
+            11,
+            [
+              ">=",
+              [
+                "get",
+                "population_rank"
+              ],
+              11
+            ],
+            18,
+            0
+          ],
+          10,
+          [
+            "case",
+            [
+              "<",
+              [
+                "get",
+                "population_rank"
+              ],
+              9
+            ],
+            12,
+            [
+              ">=",
+              [
+                "get",
+                "population_rank"
+              ],
+              9
+            ],
+            20,
+            0
+          ],
+          15,
+          [
+            "case",
+            [
+              "<",
+              [
+                "get",
+                "population_rank"
+              ],
+              8
+            ],
+            12,
+            [
+              ">=",
+              [
+                "get",
+                "population_rank"
+              ],
+              8
+            ],
+            22,
+            0
+          ]
+        ],
+        "icon-padding": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          0,
+          0,
+          8,
+          4,
+          10,
+          8,
+          12,
+          6,
+          22,
+          2
+        ],
+        "text-justify": "auto",
+        "text-variable-anchor": [
+          "step",
+          [
+            "zoom"
+          ],
+          [
+            "literal",
+            [
+              "bottom",
+              "left",
+              "right",
+              "top"
+            ]
+          ],
+          8,
+          [
+            "literal",
+            [
+              "center"
+            ]
+          ]
+        ],
+        "text-radial-offset": 0.3
+      },
+      "paint": {
+        "text-color": "#7a7a7a",
+        "text-halo-color": "#212121",
+        "text-halo-width": 1
+      }
+    },
+    {
       "id": "places_country",
       "type": "symbol",
       "source": "vector",
@@ -11688,8 +12030,19 @@
       ],
       "layout": {
         "symbol-sort-key": [
-          "get",
-          "min_zoom"
+          "case",
+          [
+            "has",
+            "sort_key"
+          ],
+          [
+            "get",
+            "sort_key"
+          ],
+          [
+            "get",
+            "min_zoom"
+          ]
         ],
         "text-field": [
           "format",
@@ -11815,6 +12168,6 @@
       }
     }
   ],
-  "sprite": "https://static.immich.cloud/tiles/sprites/v2/dark",
-  "glyphs": "https://static.immich.cloud/tiles/fonts/{fontstack}/{range}.pbf"
+  "sprite": "https://static.immich.cloud/tiles/sprites/v4/dark",
+  "glyphs": "https://static.immich.cloud/tiles/fonts/v2/{fontstack}/{range}.pbf"
 }

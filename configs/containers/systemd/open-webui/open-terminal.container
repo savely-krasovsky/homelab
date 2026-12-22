@@ -1,0 +1,21 @@
+[Unit]
+Description=Open Terminal
+
+[Container]
+Image=ghcr.io/open-webui/open-terminal:0.19.4
+ContainerName=open-terminal
+
+Environment=OPEN_TERMINAL_MULTI_USER=true
+Secret=open-terminal-api-key,type=env,target=OPEN_TERMINAL_API_KEY
+
+Volume=open-terminal.volume:/home
+
+Network=open-terminal.network
+
+[Service]
+ExecStartPre=/usr/bin/mountpoint -q /var/mnt/docker
+TimeoutStartSec=900
+Restart=always
+
+[Install]
+WantedBy=default.target

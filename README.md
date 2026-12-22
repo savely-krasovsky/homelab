@@ -65,7 +65,7 @@ from snapshots of the `personal` and `observability` datasets.
 | Mail and bots | [DavMail] for Exchange · [Masked Email Bot] · [Forward Info Bot] |
 | Publishing | [Blog] · [Remark42] comments · [GoatCounter] analytics · [IPFS mirror] |
 | AT Protocol | [Tranquil PDS] for personal data · [Tangled Knot] for Git hosting |
-| Dev tools and AI | [Opengist] snippets · [Open WebUI] · Read-only [MCP Telegram] via [agentgateway] |
+| Dev tools and AI | [Opengist] snippets · [Open WebUI] with [Open Terminal] · Read-only [MCP Telegram] via [agentgateway] |
 
 | Infrastructure | Services |
 | --- | --- |
@@ -108,6 +108,7 @@ from snapshots of the `personal` and `observability` datasets.
 [nftables]: butane/nftables.nft.tftpl
 [Nogon]: configs/containers/systemd/nogon/
 [OAuth2 Proxy]: configs/containers/systemd/oauth2-proxy/
+[Open Terminal]: docs/deployment.md#open-terminal
 [Open WebUI]: configs/containers/systemd/open-webui/
 [OpenCloud]: configs/containers/systemd/opencloud/
 [Opengist]: configs/containers/systemd/opengist.container.tftpl

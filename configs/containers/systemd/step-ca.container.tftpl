@@ -40,6 +40,7 @@ Label="traefik.http.services.step-ca-insecure.loadbalancer.server.port=9001"
 
 Volume=%E/step-ca:/home/step/config:ro,Z
 Volume=/var/mnt/docker/app_data/smallstep/db:/home/step/db:Z
+Volume=%t/step-ca/ca-certificates.crt:/etc/ssl/certs/ca-certificates.crt:ro,Z
 
 Network=systemd-reverse-proxy
 
@@ -47,6 +48,9 @@ Network=systemd-reverse-proxy
 ExecStartPre=/usr/bin/mountpoint -q /var/mnt/docker
 ExecStartPre=/usr/bin/test -f /var/mnt/docker/app_data/smallstep/db/MANIFEST
 ExecStartPre=/usr/bin/test -c /dev/step-ca-yubikey
+# The HSM image lacks CA roots for OIDC. Relabel only the service's copy.
+RuntimeDirectory=step-ca
+ExecStartPre=/usr/bin/install -m 0644 /etc/ssl/certs/ca-certificates.crt %t/step-ca/ca-certificates.crt
 TimeoutStartSec=900
 Restart=always
 
